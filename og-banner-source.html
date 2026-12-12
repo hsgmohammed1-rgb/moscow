@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Moscow OG Banner Source</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Outfit:wght@700;800;900&family=Tajawal:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  .stage { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    background: #050507;
+    font-family: 'Tajawal', sans-serif;
+    color: #f8fafc;
+  }
+
+  /* خلفية الهوية — نفس صورة الغلاف القديمة (شخصية بندقة الوجه) */
+  .bg {
+    position: absolute; inset: 0;
+    background: url('public/og-cover.png') center 30% / cover no-repeat;
+    transform: scale(1.03);
+  }
+  .veil {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 62% 78% at 50% 46%, rgba(5,5,7,0.55) 0%, rgba(5,5,7,0.82) 62%, rgba(5,5,7,0.94) 100%),
+      linear-gradient(180deg, rgba(5,5,7,0.72) 0%, rgba(5,5,7,0.18) 30%, rgba(5,5,7,0.18) 68%, rgba(5,5,7,0.86) 100%);
+  }
+  /* توهج بارد أعلى + لمسة قرمزية (ندبة الشخصية) أسفل */
+  .glow-silver {
+    position: absolute; top: -180px; left: 50%; transform: translateX(-50%);
+    width: 900px; height: 380px;
+    background: radial-gradient(ellipse at center, rgba(226,232,240,0.16), transparent 70%);
+    filter: blur(10px);
+  }
+  .glow-scar {
+    position: absolute; bottom: -160px; right: -80px;
+    width: 520px; height: 380px;
+    background: radial-gradient(ellipse at center, rgba(220,38,38,0.20), transparent 70%);
+    filter: blur(14px);
+  }
+
+  /* إطار داخلي + علامات زوايا تقنية */
+  .frame {
+    position: absolute; inset: 22px;
+    border: 1px solid rgba(226,232,240,0.16);
+    pointer-events: none;
+  }
+  .corner { position: absolute; width: 34px; height: 34px; border: 2px solid rgba(248,250,252,0.75); }
+  .c-tr { top: -8px; right: -8px; border-left: 0; border-bottom: 0; }
+  .c-tl { top: -8px; left: -8px; border-right: 0; border-bottom: 0; }
+  .c-br { bottom: -8px; right: -8px; border-left: 0; border-top: 0; }
+  .c-bl { bottom: -8px; left: -8px; border-right: 0; border-top: 0; }
+
+  main {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding-bottom: 72px;
+  }
+
+  /* شارات علوية */
+  .pills { display: flex; gap: 14px; margin-bottom: 14px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: 'Outfit', sans-serif; font-weight: 700;
+    font-size: 16px; letter-spacing: 0.16em;
+    color: #e2e8f0;
+    padding: 8px 20px;
+    border: 1px solid rgba(226,232,240,0.34);
+    background: rgba(255,255,255,0.05);
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .pill .dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #DC2626;
+    box-shadow: 0 0 12px rgba(220,38,38,0.95), 0 0 26px rgba(220,38,38,0.55);
+  }
+  .pill .ar { font-family: 'Tajawal', sans-serif; font-weight: 900; letter-spacing: 0; font-size: 18px; }
+
+  /* شعار دائري فوق الاسم */
+  .logo {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid rgba(248,250,252,0.9);
+    box-shadow:
+      0 0 0 6px rgba(226,232,240,0.10),
+      0 18px 44px -14px rgba(0,0,0,0.95),
+      0 0 40px rgba(226,232,240,0.28);
+    margin-bottom: 12px;
+    background: #0f1118;
+  }
+
+  /* الاسم الكبير — كروم/فضي كما في هوية الموقع */
+  h1 {
+    font-family: 'Chakra Petch', 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 116px;
+    line-height: 0.98;
+    letter-spacing: 0.09em;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 38%, #94a3b8 52%, #e2e8f0 66%, #ffffff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 10px 34px rgba(0,0,0,0.85)) drop-shadow(0 0 44px rgba(226,232,240,0.22));
+    direction: ltr;
+  }
+
+  .accent {
+    width: 148px; height: 3px; margin: 12px auto;
+    background: linear-gradient(90deg, transparent, #DC2626 22%, #f8fafc 50%, #DC2626 78%, transparent);
+    box-shadow: 0 0 16px rgba(220,38,38,0.55);
+    border-radius: 3px;
+  }
+
+  .ar-title {
+    display: flex; align-items: center; gap: 18px;
+    font-family: 'Tajawal', sans-serif; font-weight: 900;
+    font-size: 42px; color: #f8fafc;
+    text-shadow: 0 6px 26px rgba(0,0,0,0.8);
+  }
+  .ar-title .sep { width: 6px; height: 6px; border-radius: 50%; background: #DC2626; box-shadow: 0 0 10px rgba(220,38,38,0.9); }
+  .ar-title .muted { color: #cbd5e1; font-weight: 700; font-size: 32px; }
+
+  .desc {
+    margin-top: 12px;
+    font-size: 24px; font-weight: 700;
+    color: #cbd5e1;
+    text-shadow: 0 4px 22px rgba(0,0,0,0.9);
+    letter-spacing: 0.01em;
+  }
+
+  /* شريط المزايا */
+  .chips { display: flex; gap: 14px; margin-top: 18px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 20px; font-weight: 900;
+    color: #e2e8f0;
+    background: rgba(15,17,24,0.78);
+    border: 1px solid rgba(226,232,240,0.24);
+    border-radius: 14px;
+    padding: 10px 22px;
+    box-shadow: 0 14px 34px -16px rgba(0,0,0,0.9);
+  }
+  .chip svg { width: 22px; height: 22px; flex: none; }
+  .chip.kick { color: #53FC18; border-color: rgba(83,252,24,0.42); font-family: 'Outfit', sans-serif; font-weight: 800; direction: ltr; letter-spacing: 0.02em; }
+  .chip .num { font-family: 'Outfit', sans-serif; font-weight: 900; direction: ltr; }
+
+  /* رابط الموقع أسفل */
+  .url {
+    position: absolute; bottom: 38px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Outfit', sans-serif; font-weight: 700;
+    font-size: 21px; letter-spacing: 0.08em;
+    color: #e2e8f0;
+    direction: ltr;
+    background: rgba(5,5,7,0.62);
+    border: 1px solid rgba(226,232,240,0.22);
+    padding: 10px 26px; border-radius: 999px;
+  }
+  .url svg { width: 18px; height: 18px; }
+</style>
+</head>
+<body>
+  <div class="stage">
+  <div class="bg"></div>
+  <div class="veil"></div>
+  <div class="glow-silver"></div>
+  <div class="glow-scar"></div>
+  <div class="frame">
+    <span class="corner c-tr"></span>
+    <span class="corner c-tl"></span>
+    <span class="corner c-br"></span>
+    <span class="corner c-bl"></span>
+  </div>
+
+  <main>
+    <div class="pills">
+      <span class="pill"><span class="dot"></span> Live on Kick</span>
+      <span class="pill"><span class="ar">شريك كيك الرسمي</span></span>
+    </div>
+
+    <img class="logo" src="public/logo.jpg" alt="Moscow">
+
+    <h1>MOSCOW</h1>
+    <div class="accent"></div>
+
+    <div class="ar-title">
+      <span>موسكو</span>
+      <span class="sep"></span>
+      <span class="muted">المركز الرسمي</span>
+    </div>
+
+    <p class="desc">البث المباشر على كيك · أفضل اللقطات · أساطير الشات · قائمة الداعمين</p>
+
+    <div class="chips">
+      <span class="chip kick">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h4.5v6.9l6-6.9H19l-7.5 8.4L20 21h-5.4l-5.1-6.6V21H3V3z"/></svg>
+        kick.com/moscow
+      </span>
+      <span class="chip"><span class="num">26.3K+</span> متابع على كيك</span>
+      <span class="chip">بث حي · لقطات يومية</span>
+    </div>
+  </main>
+
+  <div class="url">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    https://moscw0.vercel.app
+  </div>
+  </div>
+</body>
+</html>

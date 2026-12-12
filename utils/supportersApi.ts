@@ -1,7 +1,5 @@
-// Tip leaderboards — two live sources, names + rank only.
-//   • Streamlabs v6 public leaderboard (no token needed)
-//   • creators.sa unified (Dokan) leaderboard
-// Both go through /api/kick proxy first (no CORS), then direct, then stale cache.
+// Tip leaderboard for Moscow — Creators.sa unified leaderboard (names + rank)
+// Goes through /api/kick proxy first (no CORS), then direct, then stale cache.
 
 import { kickFetch } from './kickApi';
 
@@ -11,12 +9,11 @@ export interface TipDonor {
 }
 
 export type TipInterval = 'all' | 'week' | 'month';
-export type TipSource = 'streamlabs' | 'dokan';
+export type TipSource = 'creators';
 
-const STREAMLABS_BASE = 'https://streamlabs.com/api/v6/370edb1df07a702/leaderboard/tip';
-const DOKAN_BASE = 'https://api.creators.sa/v1/kebab/unified/xlxwi/leaderboard';
+const CREATORS_BASE = 'https://api.creators.sa/v1/kebab/unified/moscow/leaderboard';
 
-const CACHE_PREFIX = 'xlxwi_tipboard_';
+const CACHE_PREFIX = 'moscow_tipboard_';
 export const TIP_TTL_MS = 5 * 60 * 1000;
 
 const DURATION_OF: Record<TipInterval, string> = {
@@ -25,38 +22,16 @@ const DURATION_OF: Record<TipInterval, string> = {
   week: 'weekly',
 };
 
-function cacheKey(source: TipSource, interval: TipInterval): string {
-  return `${CACHE_PREFIX}${source}_${interval}`;
+function cacheKey(interval: TipInterval): string {
+  return `${CACHE_PREFIX}creators_${interval}`;
 }
 
-function normalizeStreamlabs(input: any): TipDonor[] {
-  const arr = Array.isArray(input?.donors) ? input.donors : [];
-  return arr
-    .filter((d: any) => d && typeof d.name === 'string' && d.name.trim())
-    .map((d: any) => ({ name: d.name.trim(), rank: Number(d.rank) || 0 }))
-    .sort((a: TipDonor, b: TipDonor) => a.rank - b.rank)
-    .slice(0, 10);
-}
-
-function normalizeDokan(input: any): TipDonor[] {
+function normalizeCreators(input: any): TipDonor[] {
   const arr = Array.isArray(input) ? input : Array.isArray(input?.data) ? input.data : [];
   return arr
     .filter((d: any) => d && typeof d.uname === 'string' && d.uname.trim())
     .map((d: any, i: number) => ({ name: d.uname.trim(), rank: Number(d.rank) || i + 1 }))
     .slice(0, 10);
-}
-
-function readCache(key: string): TipDonor[] | null {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    const { at, list } = JSON.parse(raw);
-    if (!Array.isArray(list)) return null;
-    if (Date.now() - at > TIP_TTL_MS) return null;
-    return list;
-  } catch {
-    return null;
-  }
 }
 
 function writeCache(key: string, list: TipDonor[]): void {
@@ -65,24 +40,13 @@ function writeCache(key: string, list: TipDonor[]): void {
   } catch {}
 }
 
-function urlFor(source: TipSource, interval: TipInterval): string {
-  return source === 'dokan'
-    ? `${DOKAN_BASE}?limit=10&duration=${DURATION_OF[interval]}`
-    : `${STREAMLABS_BASE}?interval=${interval}`;
-}
-
-function normalizeFor(source: TipSource): (raw: any) => TipDonor[] {
-  return source === 'dokan' ? normalizeDokan : normalizeStreamlabs;
-}
-
-export async function getTipLeaderboard(source: TipSource, interval: TipInterval): Promise<TipDonor[]> {
-  const key = cacheKey(source, interval);
-  const url = urlFor(source, interval);
-  const normalize = normalizeFor(source);
+export async function getTipLeaderboard(_source: TipSource, interval: TipInterval): Promise<TipDonor[]> {
+  const key = cacheKey(interval);
+  const url = `${CREATORS_BASE}?limit=10&duration=${DURATION_OF[interval]}`;
 
   // 1) server proxy
   try {
-    const list = normalize(await kickFetch(url));
+    const list = normalizeCreators(await kickFetch(url));
     if (list.length) {
       writeCache(key, list);
       return list;
@@ -95,14 +59,14 @@ export async function getTipLeaderboard(source: TipSource, interval: TipInterval
     const res = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
     clearTimeout(t);
     if (res.ok) {
-      const list = normalize(await res.json());
+      const list = normalizeCreators(await res.json());
       if (list.length) {
         writeCache(key, list);
         return list;
       }
     }
   } catch {}
-  // 3) stale cache (even expired — better than nothing)
+  // 3) stale cache
   try {
     const raw = localStorage.getItem(key);
     if (raw) {

@@ -3,23 +3,23 @@
 @tailwind utilities;
 
 /* ============================================================
-   xlxwi — Royal burgundy & gold design tokens
-   مستوحى من شعار الأسد الذهبي على الخمري + خلفية الإطار الملكي
+   MOSCOW — Obsidian, Titanium Chrome & Crimson Scar tokens
+   مستوحى من شعار Moscow وخلفيته المظلمة بحواف الكروم المعدنية الحادّة
    ============================================================ */
 :root {
   color-scheme: dark;
-  --wine-950: #120307;
-  --wine-900: #1b0509;
-  --wine-850: #24070d;
-  --wine-800: #2e0a12;
-  --wine-700: #3e0e1a;
-  --wine-600: #55131f;
-  --gold: #e3b341;
-  --gold-light: #f7e3ae;
-  --gold-deep: #b8860b;
-  --gold-dark: #8a5e12;
-  --ivory: #fff7ec;
-  --crimson: #c21e3a;
+  --wine-950: #050507;
+  --wine-900: #0a0b10;
+  --wine-850: #0f1118;
+  --wine-800: #151822;
+  --wine-700: #1e2330;
+  --wine-600: #2a3142;
+  --gold: #e2e8f0;
+  --gold-light: #f8fafc;
+  --gold-deep: #94a3b8;
+  --gold-dark: #475569;
+  --ivory: #f8fafc;
+  --crimson: #dc2626;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -36,33 +36,28 @@ body {
   overflow-x: hidden;
 }
 
-::selection { background: var(--gold); color: #1b0509; }
+::selection { background: #e2e8f0; color: #050507; }
 
 ::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: #170409; }
-::-webkit-scrollbar-thumb { background: linear-gradient(#e3b341, #6b4708); border-radius: 99px; border: 2px solid #170409; }
+::-webkit-scrollbar-track { background: #07080b; }
+::-webkit-scrollbar-thumb { background: linear-gradient(#e2e8f0, #475569); border-radius: 99px; border: 2px solid #07080b; }
 
 /* ============================================================
    Backgrounds
    ============================================================ */
-/* الإطار الملكي (Royal Burgundy Heraldic Frame) — برغندي + ذهبي */
 .responsive_bg {
-  background-image: url('/bg-heraldic.webp');
-  /* الشاشات الطولية: وسط الخلفية فقط، بلا تمديد مشوّه */
+  background-image: url('/bg-desktop.png');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   will-change: auto;
 }
-/* الشاشات العريضة: الإطار التزييني يظهر كاملاً حول المحتوى */
 @media (min-width: 768px) and (min-aspect-ratio: 4/3) {
   .responsive_bg { background-size: 100% 100%; }
 }
-/* الجوال: خلفية رأسية مصمّمة للشاشات الطولية — أخف (15KB) وأدق اقتصاصاً.
-   100% 100% بدل cover: الإطار بزواياه الذهبية يظهر كاملاً بدل قصّ الجانبين */
 @media (max-width: 767px) {
   .responsive_bg {
-    background-image: url('/bg-mobile.webp');
+    background-image: url('/bg-mobile.png');
     background-size: 100% 100%;
     opacity: 1;
   }
@@ -74,52 +69,51 @@ body {
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.045;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .grid-lines {
-  background-image: linear-gradient(rgba(227, 179, 65, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(227, 179, 65, 0.045) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(226, 232, 240, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(226, 232, 240, 0.035) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%);
 }
 
 /* ============================================================
-   Gold typography helpers
+   Chrome & Steel typography helpers
    ============================================================ */
-.text-stroke { -webkit-text-stroke: 1.5px rgba(227, 179, 65, 0.35); color: transparent; }
-.text-stroke-gold { -webkit-text-stroke: 1.5px rgba(227, 179, 65, 0.7); color: transparent; }
+.text-stroke { -webkit-text-stroke: 1.5px rgba(226, 232, 240, 0.35); color: transparent; }
+.text-stroke-gold { -webkit-text-stroke: 1.5px rgba(226, 232, 240, 0.72); color: transparent; }
 @media (min-width: 768px) {
   .text-stroke, .text-stroke-gold { -webkit-text-stroke-width: 2px; }
 }
 
 .gold-foil {
-  background: linear-gradient(168deg, #fff3d6 0%, #e3b341 34%, #9a6b15 58%, #f7e3ae 78%, #b8860b 100%);
+  background: linear-gradient(168deg, #ffffff 0%, #e2e8f0 34%, #64748b 58%, #f8fafc 78%, #94a3b8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.8));
 }
 
-/* علامة الاسم في القائمة العلوية — ذهب مصقول يتوهّج عند المرور */
-.nav-brand:hover .nav-wm { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7)) drop-shadow(0 0 11px rgba(227, 179, 65, 0.6)); }
+.nav-brand:hover .nav-wm { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(226, 232, 240, 0.6)); }
 .nav-wm {
-  background: linear-gradient(180deg, #fff3d6 0%, #e3b341 46%, #b8860b 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 50%, #94a3b8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7));
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.8));
   transition: filter .35s ease;
 }
 
-/* thin engraved hairline used under section titles */.rule-gold {
+/* thin engraved hairline under section titles */
+.rule-gold {
   height: 1px;
-  background: linear-gradient(to left, rgba(227, 179, 65, 0.65), rgba(227, 179, 65, 0.08) 45%, transparent);
+  background: linear-gradient(to left, rgba(226, 232, 240, 0.55), rgba(220, 38, 38, 0.32) 32%, rgba(148, 163, 184, 0.08) 60%, transparent);
 }
 
-/* ornament divider — diamond in a gold thread */
 .ornament {
   display: flex;
   align-items: center;
@@ -131,29 +125,28 @@ body {
   content: "";
   height: 1px;
   width: min(120px, 22vw);
-  background: linear-gradient(to var(--dir, left), transparent, rgba(227, 179, 65, 0.7));
+  background: linear-gradient(to var(--dir, left), transparent, rgba(226, 232, 240, 0.65));
 }
 .ornament::after { --dir: right; }
 
 /* ============================================================
-   Glass — أخف على الجوال (blur أقل + بدون طبقة إضافية)
+   Glass & Surfaces
    ============================================================ */
 .glass {
-  background: rgba(27, 5, 9, 0.78);
+  background: rgba(10, 11, 16, 0.82);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 .glass-soft {
-  background: rgba(255, 247, 236, 0.045);
+  background: rgba(248, 250, 252, 0.045);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
-/* card surface used across the whole site */
 .panel {
-  background: linear-gradient(165deg, rgba(46, 10, 18, 0.92), rgba(18, 3, 7, 0.94));
-  border: 1px solid rgba(227, 179, 65, 0.16);
-  box-shadow: inset 0 1px 0 rgba(255, 243, 214, 0.06), 0 24px 60px -28px rgba(0, 0, 0, 0.9);
+  background: linear-gradient(165deg, rgba(21, 24, 34, 0.92), rgba(5, 5, 7, 0.95));
+  border: 1px solid rgba(226, 232, 240, 0.16);
+  box-shadow: inset 0 1px 0 rgba(248, 250, 252, 0.07), 0 24px 60px -28px rgba(0, 0, 0, 0.95);
 }
 
 /* ============================================================
@@ -197,7 +190,7 @@ body {
   left: -60%;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(105deg, transparent, rgba(255, 243, 214, 0.12), transparent);
+  background: linear-gradient(105deg, transparent, rgba(248, 250, 252, 0.1), transparent);
   transform: skewX(-18deg);
   animation: shinePeriodic 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
@@ -211,36 +204,36 @@ body {
 .btn-arena:active { transform: translateY(1px) scale(0.99); }
 .btn-arena:focus-visible,
 a:focus-visible,
-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 12px; }
+button:focus-visible { outline: 2px solid #e2e8f0; outline-offset: 3px; border-radius: 12px; }
 
-/* crest rings around the profile picture */
+/* Orbiting chrome rings around the profile avatar */
 .profile-3d-ring {
   position: absolute;
   inset: -14px;
   border-radius: 9999px;
   border: 1px solid transparent;
-  border-top-color: rgba(227, 179, 65, 0.9);
-  border-bottom-color: rgba(227, 179, 65, 0.9);
+  border-top-color: rgba(248, 250, 252, 0.9);
+  border-bottom-color: rgba(220, 38, 38, 0.85);
   animation: spin 6s linear infinite;
   pointer-events: none;
-  opacity: 0.6;
+  opacity: 0.72;
 }
 .profile-3d-ring-inner {
   position: absolute;
   inset: -7px;
   border-radius: 9999px;
-  border: 1px dashed rgba(227, 179, 65, 0.35);
+  border: 1px dashed rgba(148, 163, 184, 0.45);
   animation: spin 13s linear infinite reverse;
   pointer-events: none;
 }
 .profile-scanner {
   position: absolute;
   inset: 0;
-  height: 22%;
+  height: 12%;
   width: 100%;
-  top: -22%;
-  background: linear-gradient(to bottom, transparent, rgba(227, 179, 65, 0.32), transparent);
-  animation: scanMove 3.6s linear infinite;
+  top: -15%;
+  background: linear-gradient(to bottom, transparent, rgba(226, 232, 240, 0.14), transparent);
+  animation: scanMove 4.2s linear infinite;
   pointer-events: none;
   z-index: 20;
 }
@@ -252,14 +245,14 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.tech-corner { position: absolute; width: 14px; height: 14px; border-color: var(--gold); opacity: 0.75; z-index: 25; }
+.tech-corner { position: absolute; width: 14px; height: 14px; border-color: #e2e8f0; opacity: 0.85; z-index: 25; }
 .tech-corner-tl { top: -6px; left: -6px; border-top-width: 2px; border-left-width: 2px; }
-.tech-corner-tr { top: -6px; right: -6px; border-top-width: 2px; border-right-width: 2px; }
-.tech-corner-bl { bottom: -6px; left: -6px; border-bottom-width: 2px; border-left-width: 2px; }
+.tech-corner-tr { top: -6px; right: -6px; border-top-width: 2px; border-right-width: 2px; border-color: #dc2626; }
+.tech-corner-bl { bottom: -6px; left: -6px; border-bottom-width: 2px; border-left-width: 2px; border-color: #dc2626; }
 .tech-corner-br { bottom: -6px; right: -6px; border-bottom-width: 2px; border-right-width: 2px; }
 
 /* ============================================================
-   شريط الهوية — يتحرّك بلا طرف ولا نهاية
+   Identity marquee strip — titanium chrome rail
    ============================================================ */
 .hq-strip {
   position: relative;
@@ -267,7 +260,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   margin: 26px -12px 0;
   padding: 12px 0;
   background:
-    linear-gradient(90deg, rgba(18, 3, 7, 0.92) 0%, rgba(46, 10, 18, 0.7) 14%, rgba(62, 14, 26, 0.6) 50%, rgba(46, 10, 18, 0.7) 86%, rgba(18, 3, 7, 0.92) 100%);
+    linear-gradient(90deg, rgba(5, 5, 7, 0.94) 0%, rgba(15, 17, 24, 0.78) 14%, rgba(21, 24, 34, 0.72) 50%, rgba(15, 17, 24, 0.78) 86%, rgba(5, 5, 7, 0.94) 100%);
   box-shadow: inset 0 14px 26px -16px rgba(0, 0, 0, 0.95), inset 0 -14px 26px -16px rgba(0, 0, 0, 0.95);
   -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
@@ -278,7 +271,6 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
 @media (min-width: 768px) {
   .hq-strip { margin-inline: -32px; padding: 15px 0; }
 }
-/* خيطان ذهبيان رفيعان يحضنان الشريط */
 .hq-strip::before,
 .hq-strip::after {
   content: '';
@@ -286,15 +278,15 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(138, 94, 18, 0.5) 12%, #e3b341 38%, #fff3d6 50%, #e3b341 62%, rgba(138, 94, 18, 0.5) 88%, transparent);
-  opacity: 0.55;
+  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.45) 12%, #e2e8f0 38%, #ffffff 50%, #dc2626 64%, rgba(148, 163, 184, 0.45) 88%, transparent);
+  opacity: 0.65;
 }
 .hq-strip::before { top: 0; }
 .hq-strip::after { bottom: 0; }
 .hq-track {
   display: flex;
   width: max-content;
-  animation: hq-run 96s linear infinite;
+  animation: hq-run 72s linear infinite;
   will-change: transform;
 }
 .hq-strip:hover .hq-track { animation-play-state: paused; }
@@ -302,9 +294,6 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }
 }
-/* بالعربي المسار ممدود إلى يسار الشريط (البداية على اليمين)، فالحركة لليسار
-   كانت تكشف طرفاً فارغاً من اليمين وتخلي المعلومات «تختفي لمّا تخلص».
-   عكس الاتجاه يخليها تتوالى بترتيبها الصحيح وبلا فراغ. */
 .hq-strip[dir="rtl"] .hq-track { animation-name: hq-run-rtl; }
 @keyframes hq-run-rtl {
   from { transform: translate3d(0, 0, 0); }
@@ -327,20 +316,23 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
 @media (min-width: 768px) {
   .hq-item { font-size: 14px; letter-spacing: 0.3em; gap: 34px; padding: 0 34px; }
 }
-.hq-txt { color: rgba(255, 247, 236, 0.58); }
+.hq-txt { color: rgba(248, 250, 252, 0.62); }
 .hq-txt-gold {
-  color: #e3b341;
-  text-shadow: 0 0 20px rgba(227, 179, 65, 0.45);
+  color: #f8fafc;
+  text-shadow: 0 0 20px rgba(226, 232, 240, 0.55);
+}
+.hq-txt-scar {
+  color: #f87171;
+  text-shadow: 0 0 18px rgba(220, 38, 38, 0.55);
 }
 .hq-dia {
   width: 7px;
   height: 7px;
   flex: none;
   transform: rotate(45deg);
-  background: linear-gradient(140deg, #fff3d6, #e3b341 55%, #8a5e12);
-  box-shadow: 0 0 12px rgba(227, 179, 65, 0.65);
+  background: linear-gradient(140deg, #ffffff, #94a3b8 60%, #dc2626);
+  box-shadow: 0 0 12px rgba(226, 232, 240, 0.65);
 }
-/* عنوان مجموعة داخل الشريط — خيطان رفيعان يحضنان الكلمة */
 .hq-tag {
   display: inline-flex;
   align-items: center;
@@ -348,81 +340,31 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.3em;
-  color: rgba(227, 179, 65, 0.55);
+  color: rgba(226, 232, 240, 0.62);
 }
 .hq-tag-line {
   width: 26px;
   height: 1px;
   flex: none;
-  background: linear-gradient(90deg, transparent, rgba(227, 179, 65, 0.6));
+  background: linear-gradient(90deg, transparent, rgba(226, 232, 240, 0.65));
 }
 .hq-tag-line:last-child { transform: scaleX(-1); }
-/* بطاقة شخصية: صورة دائرية + اسم + انتساب — الفرق بين الشخصيتين بلون الحلقة */
-.hq-char {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding-block: 5px;
-  padding-inline-start: 6px;
-  padding-inline-end: 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(227, 179, 65, 0.24);
-  background: linear-gradient(155deg, rgba(62, 14, 26, 0.92), rgba(18, 3, 7, 0.94));
-  box-shadow: inset 0 1px 0 rgba(255, 243, 214, 0.08), 0 6px 18px -10px rgba(0, 0, 0, 0.9);
-}
-.hq-char img {
-  width: 28px;
-  height: 28px;
-  flex: none;
-  border-radius: 999px;
-  object-fit: cover;
-  background: #120307;
-}
-.hq-char-body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.18;
-}
-.hq-char-name {
-  font-size: 12.5px;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  color: #f7e3ae;
-}
-.hq-char-role {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: rgba(255, 247, 236, 0.5);
-}
-/* السكراب = ذهب المؤسس · IAA = فضي استخباراتي هادئ */
-.hq-char-gold img { box-shadow: 0 0 0 1.5px rgba(227, 179, 65, 0.75), 0 0 16px -2px rgba(227, 179, 65, 0.5); }
-.hq-char-gold .hq-char-name { color: #e3b341; }
-.hq-char-ice { border-color: rgba(190, 208, 222, 0.22); }
-.hq-char-ice img { box-shadow: 0 0 0 1.5px rgba(190, 208, 222, 0.6), 0 0 16px -3px rgba(190, 208, 222, 0.35); }
-.hq-char-ice .hq-char-name { color: #cfdde8; }
-@media (min-width: 768px) {
-  .hq-char-name { font-size: 13.5px; }
-  .hq-char-role { font-size: 11px; }
-}
-/* الجوال: الشريط ما يسحب أولوية فوق الفتح الأول */
 @media (max-width: 767px) {
-  .hq-track { animation-duration: 120s; }
+  .hq-track { animation-duration: 90s; }
 }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
 /* Theater chat scrollbar */
-.theater-scroll { scrollbar-width: thin; scrollbar-color: rgba(227,179,65,0.6) rgba(255,247,236,0.04); scroll-behavior: auto; }
+.theater-scroll { scrollbar-width: thin; scrollbar-color: rgba(226,232,240,0.45) rgba(255,255,255,0.04); scroll-behavior: auto; }
 .theater-scroll::-webkit-scrollbar { width: 6px; }
 .theater-scroll::-webkit-scrollbar-track { background: transparent; border-radius: 99px; margin: 12px 0; }
 .theater-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #f7e3ae, #e3b341 45%, #7a5a12);
+  background: linear-gradient(to bottom, #f8fafc, #94a3b8 50%, #334155);
   border-radius: 99px;
-  box-shadow: 0 0 10px rgba(227, 179, 65, 0.4);
+  box-shadow: 0 0 10px rgba(226, 232, 240, 0.35);
 }
-.theater-scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(to bottom, #fff3d6, #e3b341 45%, #9a6b15); }
+.theater-scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(to bottom, #ffffff, #cbd5e1 50%, #475569); }
 
 @keyframes chat-in {
   0% { opacity: 0; transform: translateY(10px) scale(0.99); }
@@ -432,15 +374,14 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
 @media (prefers-reduced-motion: reduce) { .chat-msg { animation: none; } }
 
 @keyframes live-ring {
-  0% { box-shadow: 0 0 0 0 rgba(194, 30, 58, 0.6); }
-  70% { box-shadow: 0 0 0 9px rgba(194, 30, 58, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(194, 30, 58, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
+  70% { box-shadow: 0 0 0 9px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
 }
 .live-dot { animation: live-ring 1.8s ease-out infinite; }
 .perspective-1000 { perspective: 1200px; }
 .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* Bars grow */
 .tier-bar {
   transform-origin: bottom;
   transform: scaleY(0);
@@ -452,367 +393,6 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   100% { transform: scaleY(1); }
 }
 
-/* ============================================================
-   Alert tiers — سلّم أعمدة معدنية: الارتفاع = القوّة، والمبلغ فوق العمود
-   ============================================================ */
-.tier-head-line {
-  height: 1px;
-  width: clamp(20px, 7vw, 84px);
-  background: linear-gradient(90deg, transparent, rgba(227, 179, 65, 0.5));
-}
-.tier-head-line:last-child { background: linear-gradient(270deg, transparent, rgba(227, 179, 65, 0.5)); }
-
-.tier-ladder {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 5px;
-  height: 214px;
-  padding-block: 6px 0;
-}
-@media (min-width: 640px) {
-  .tier-ladder { gap: 12px; height: 224px; }
-}
-/* على الشاشات العريضة السلّم يظلّ متماسكًا بدل ما تتباعد أعمدته */
-@media (min-width: 1024px) {
-  .tier-ladder { gap: 20px; height: 252px; max-width: 880px; margin-inline: auto; }
-}
-
-/* هالة ذهبية خلف السلّم: تملأ فراغ الجانبين وتثبّت Composition */
-.tier-ladder::before {
-  content: '';
-  position: absolute;
-  left: -6%; right: -6%; bottom: -14px;
-  height: 62%;
-  background: radial-gradient(58% 78% at 50% 100%, rgba(227, 179, 65, 0.09), transparent 72%);
-  pointer-events: none;
-}
-
-/* خط أرضي ذهبي يربط قواعد الأعمدة — بلا هذا الخط تطفو الأعمدة */
-.tier-ground {
-  position: absolute;
-  left: 0; right: 0; bottom: 4px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(227, 179, 65, 0.3) 16%, rgba(227, 179, 65, 0.3) 84%, transparent);
-}
-
-/* الغلاف يحمل الدخول فقط؛ النموّ الرأسي على العمود نفسه، والرفع على hover —
-   لو اجتمعوا في عنصر واحد لطغت قيمة الحركة النهائية على التحويلة. */
-.tier-col {
-  position: relative;
-  height: 100%;
-  min-width: 0;
-  cursor: pointer;
-  animation: tier-rise 0.5s var(--ease) both;
-}
-@keyframes tier-rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* المبلغ يقف فوق عموده مباشرة، لا في صفٍّ معلّق أعلى السلّم */
-.tier-amount {
-  position: absolute;
-  left: 0; right: 0;
-  bottom: calc(var(--h, 60%) + 2px);
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 1px;
-  font-size: 15px;
-  font-weight: 900;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--tc, #E3B341) 72%, #FFF3D6);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.85), 0 0 14px color-mix(in srgb, var(--tc, #E3B341) 45%, transparent);
-  transition: color 0.38s var(--ease), text-shadow 0.38s var(--ease), translate 0.38s var(--ease);
-}
-.tier-amount i {
-  font-style: normal;
-  font-size: 0.74em;
-  opacity: 0.82;
-}
-.tier-col:hover .tier-amount {
-  color: #FFF3D6;
-  translate: 0 -6px;
-  text-shadow: 0 0 18px color-mix(in srgb, var(--tc, #E3B341) 90%, transparent);
-}
-
-/* العمود: وجه علوي فاتح + جسم معدني + حافتان مظلمتان تعطيانه سماكة أسطوانية */
-.tier-pillar {
-  position: absolute;
-  left: 18%; right: 18%; bottom: 9px;
-  /* ناقص 16px: بدونها ياكل أعلى عمود هامش المبلغ ويلصق فيه */
-  height: calc(var(--h, 60%) - 16px);
-  overflow: hidden;
-  border-radius: 11px 11px 4px 4px;
-  border: 1px solid color-mix(in srgb, var(--tc, #E3B341) 46%, transparent);
-  border-bottom-color: rgba(0, 0, 0, 0.5);
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.14) 20%, transparent 44%, rgba(0, 0, 0, 0.2) 78%, rgba(0, 0, 0, 0.55) 100%),
-    radial-gradient(76% 34% at 50% 100%, color-mix(in srgb, var(--tc, #E3B341) 34%, transparent), transparent 72%),
-    linear-gradient(180deg, color-mix(in srgb, var(--tc, #E3B341) 84%, #ffffff) 0%, var(--tc) 20%, color-mix(in srgb, var(--tc, #E3B341) 40%, #150309) 66%, #0A0206 92%, color-mix(in srgb, var(--tc, #E3B341) 18%, #0A0206) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    0 0 26px -10px var(--tc, #E3B341),
-    0 12px 22px -16px rgba(0, 0, 0, 0.95);
-  transform-origin: bottom center;
-  animation: tier-raise 0.85s var(--ease) 0.12s both;
-  transition: translate 0.38s var(--ease), box-shadow 0.38s var(--ease), filter 0.38s var(--ease);
-}
-@keyframes tier-raise {
-  0% { scale: 1 0; }
-  64% { scale: 1 1.035; }
-  100% { scale: 1 1; }
-}
-.tier-col:hover .tier-pillar {
-  translate: 0 -6px;
-  filter: brightness(1.09);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.68),
-    0 0 34px -6px var(--tc, #E3B341),
-    0 20px 30px -18px rgba(0, 0, 0, 1);
-}
-.tier-col:active .tier-pillar { translate: 0 -2px; }
-.tier-col:focus-visible { outline: 2px solid var(--tc, #E3B341); outline-offset: 4px; border-radius: 12px; }
-
-/* الوجه العلوي: صفيحة مصقولة بلون المستوى، لا تبيّض مفرط */
-.tier-cap {
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 12px;
-  border-radius: 11px 11px 46% 46% / 12px 12px 7px 7px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tc, #E3B341) 52%, #ffffff) 0%, color-mix(in srgb, var(--tc, #E3B341) 86%, #ffffff) 44%, transparent 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
-}
-
-/* لمعة رأسية زجاجية داخل الجسم */
-.tier-gloss {
-  position: absolute;
-  top: 18%; bottom: 12%; left: 17%; width: 19%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-  filter: blur(1.6px);
-  opacity: 0.62;
-  transition: opacity 0.38s var(--ease);
-}
-.tier-col:hover .tier-gloss { opacity: 0.95; }
-
-/* القاعدة: عتبة داكنة بحدٍّ ذهبي، تعلوها هالة لون المستوى */
-.tier-plinth {
-  position: absolute;
-  left: 12%; right: 12%; bottom: 0;
-  height: 7px;
-  border-radius: 4px;
-  border: 1px solid rgba(227, 179, 65, 0.14);
-  border-top-color: color-mix(in srgb, var(--tc, #E3B341) 40%, rgba(227, 179, 65, 0.2));
-  background: linear-gradient(180deg, #33101A 0%, #140309 62%, #080104 100%);
-  box-shadow: 0 8px 16px -10px rgba(0, 0, 0, 1), 0 0 14px -6px color-mix(in srgb, var(--tc, #E3B341) 60%, transparent);
-}
-.tier-floor {
-  position: absolute;
-  left: 18%; right: 18%; bottom: 0;
-  height: 10px;
-  border-radius: 50%;
-  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--tc, #E3B341) 72%, transparent), transparent 74%);
-  filter: blur(7px);
-  opacity: 0.5;
-  transition: opacity 0.38s var(--ease);
-}
-.tier-col:hover .tier-floor { opacity: 0.95; }
-
-/* أعلى مستوى: وميض ضوءٍ بطيء ينزلق داخل العمود */
-.tier-pillar-top {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 0 34px -8px var(--tc, #E3B341),
-    0 14px 24px -16px rgba(0, 0, 0, 1);
-}
-.tier-pillar-top::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 34%, rgba(255, 255, 255, 0.24) 50%, transparent 66%);
-  animation: tier-shine 3.8s ease-in-out infinite;
-}
-@keyframes tier-shine {
-  0%, 100% { transform: translateY(46%); opacity: 0; }
-  45% { opacity: 0.9; }
-  55% { transform: translateY(-46%); opacity: 0; }
-}
-
-/* تنبيهات الكلاسيكو — بطاقتان متقابلتان بالشعار، يفصلهما معيّن ذهبي */
-.tier-duel-head {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 28px 0 14px;
-}
-.tier-duel {
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  gap: 8px;
-}
-@media (min-width: 640px) {
-  .tier-duel { gap: 14px; }
-}
-
-.tier-crest {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 288px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 158px;
-  padding: 18px 10px 16px;
-  border-radius: 18px;
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid color-mix(in srgb, var(--tc, #E3B341) 20%, transparent);
-  background:
-    radial-gradient(112% 66% at 50% 0%, color-mix(in srgb, var(--tc, #E3B341) 13%, transparent), transparent 68%),
-    linear-gradient(180deg, rgba(52, 12, 22, 0.55) 0%, rgba(12, 3, 7, 0.9) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 243, 214, 0.06), 0 16px 30px -24px rgba(0, 0, 0, 0.95);
-  animation: tier-rise 0.5s var(--ease) both;
-  animation-delay: 0.5s;
-  transition: translate 0.4s var(--ease), border-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
-}
-.tier-crest:hover {
-  translate: 0 -5px;
-  border-color: color-mix(in srgb, var(--tc, #E3B341) 44%, transparent);
-  box-shadow: 0 26px 40px -26px rgba(0, 0, 0, 1), 0 0 42px -20px var(--tc, #E3B341);
-}
-.tier-crest:focus-visible { outline: 2px solid var(--tc, #E3B341); outline-offset: 3px; }
-
-/* حافة علوية بلون النادي تربط البطاقة بلغة الأعمدة */
-.tier-crest::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 13%; right: 13%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--tc, #E3B341), transparent);
-  opacity: 0.55;
-  transition: opacity 0.4s var(--ease);
-}
-.tier-crest:hover::before { opacity: 1; }
-
-/* لمعة تنزلق على البطاقة عند المرور */
-.tier-crest::after {
-  content: '';
-  position: absolute;
-  top: 0; bottom: 0; left: -45%; width: 45%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.12), transparent);
-  pointer-events: none;
-}
-.tier-crest:hover::after { animation: tier-sweep 0.75s var(--ease); }
-@keyframes tier-sweep {
-  to { transform: translateX(320%); }
-}
-
-/* الشعار على قرص ضوء من لون النادي — الحلقة تتبع الشعار أينما ارتفع أو افترش */
-.tier-crest-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100px; height: 106px;
-  flex: none;
-}
-.tier-crest-mark::before {
-  content: '';
-  position: absolute;
-  inset: -12px;
-  border-radius: 50%;
-  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--tc, #E3B341) 32%, transparent), transparent 68%);
-  filter: blur(7px);
-  opacity: 0.8;
-  transition: opacity 0.4s var(--ease);
-}
-.tier-crest:hover .tier-crest-mark::before { opacity: 1; }
-.tier-crest-text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-.tier-crest-mark img {
-  display: block;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.8));
-  transition: transform 0.4s var(--ease);
-}
-.tier-crest:hover .tier-crest-mark img { transform: scale(1.07); }
-
-.tier-crest-amount {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 1px;
-  font-size: 22px;
-  font-weight: 900;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #FFF3D6 8%, #E3B341 62%, #A9761A 98%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.7));
-}
-.tier-crest-amount i {
-  font-style: normal;
-  font-size: 0.72em;
-  opacity: 0.85;
-}
-.tier-crest-name {
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.22em;
-  padding-inline-start: 0.22em;
-  color: color-mix(in srgb, var(--tc, #E3B341) 60%, #FFF3D6);
-}
-
-/* المعيّن الفاصل: لا نص، لا لغة — رمز واحد يكفي */
-.tier-clash {
-  align-self: center;
-  display: grid;
-  place-items: center;
-  width: 30px; height: 30px;
-  rotate: 45deg;
-  border-radius: 8px;
-  border: 1px solid rgba(227, 179, 65, 0.4);
-  background: linear-gradient(180deg, #33101A, #0C0206);
-  box-shadow: 0 0 24px -8px rgba(227, 179, 65, 0.75), inset 0 1px 0 rgba(255, 243, 214, 0.12);
-}
-.tier-clash b {
-  rotate: -45deg;
-  font-size: 15px;
-  font-weight: 900;
-  line-height: 1;
-  color: #E3B341;
-}
-
-@media (min-width: 640px) {
-  .tier-amount { font-size: 18px; }
-  /* النص يرتفع جنب الشعار بدل ما يُرصّ تحته — يملأ العرض بلا فراغ */
-  .tier-crest { flex-direction: row; gap: 18px; min-height: 136px; padding: 18px 20px; }
-  .tier-crest-amount { font-size: 26px; }
-  .tier-crest-name { font-size: 12px; }
-}
-@media (min-width: 1024px) {
-  .tier-amount { font-size: 21px; }
-  .tier-pillar { border-radius: 12px 12px 6px 6px; }
-  .tier-crest { min-height: 152px; padding: 22px 24px; max-width: 320px; }
-  .tier-crest-amount { font-size: 30px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tier-col, .tier-pillar, .tier-crest { animation: none; }
-  .tier-pillar-top::after { animation: none; opacity: 0; }
-  .tier-crest:hover::after { animation: none; }
-}
 .bar-grow {
   transform: scaleX(0);
   animation: bar-grow 0.9s var(--ease) forwards;
@@ -823,16 +403,17 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
 }
 
 /* ============================================================
-   Hero wordmark "XLXWI" — gold foil, engraved depth, slow sheen
+   Hero wordmark "MOSCOW" — sculpted titanium chrome + crimson scar depth
    ============================================================ */
 .wm-mark {
-  filter: drop-shadow(0 0 34px rgba(227, 179, 65, 0.18));
+  white-space: nowrap;
+  filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.85));
 }
 .wm-mark::before {
   content: "";
   position: absolute;
   inset: -12% -6%;
-  background: radial-gradient(ellipse 55% 45% at 50% 55%, rgba(227, 179, 65, 0.24), transparent 70%);
+  background: radial-gradient(ellipse 55% 45% at 50% 55%, rgba(226, 232, 240, 0.18), transparent 70%);
   filter: blur(30px);
   animation: wm-aura 4.5s ease-in-out infinite;
   pointer-events: none;
@@ -842,17 +423,19 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   50% { opacity: 1; transform: scale(1.08); }
 }
 
-/* نفس معادلة iABS: خط رفيع + وهج خفيف (مو خط سميك) */
 .wm-stroke {
+  background: linear-gradient(175deg, #ffffff 0%, #e2e8f0 48%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
-  -webkit-text-stroke: 2px rgba(227, 179, 65, 0.92);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.35);
   paint-order: stroke fill;
 }
-@media (min-width: 768px) { .wm-stroke { -webkit-text-stroke-width: 2.5px; } }
+@media (min-width: 768px) { .wm-stroke { -webkit-text-stroke-width: 1.5px; } }
 
-.wm-depth { position: absolute; inset: 0; display: block; pointer-events: none; color: transparent; paint-order: stroke fill; user-select: none; }
-.wm-depth-1 { transform: translate(3px, 3px); -webkit-text-stroke: 2px rgba(194, 30, 58, 0.24); }
-.wm-depth-2 { transform: translate(7px, 7px); -webkit-text-stroke: 2px rgba(227, 179, 65, 0.11); }
+.wm-depth { position: absolute; inset: 0; display: block; white-space: nowrap; pointer-events: none; color: transparent; paint-order: stroke fill; user-select: none; }
+.wm-depth-1 { transform: translate(3px, 3px); -webkit-text-stroke: 1.5px rgba(220, 38, 38, 0.55); }
+.wm-depth-2 { transform: translate(6px, 6px); -webkit-text-stroke: 1.5px rgba(148, 163, 184, 0.16); }
 
 .wm-letter {
   display: inline-block;
@@ -861,10 +444,11 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   will-change: opacity, transform;
 }
 .wm-mark .wm-letter:nth-child(1) { animation-delay: 0ms, 0ms; }
-.wm-mark .wm-letter:nth-child(2) { animation-delay: 90ms, 0.45s; }
-.wm-mark .wm-letter:nth-child(3) { animation-delay: 180ms, 0.9s; }
-.wm-mark .wm-letter:nth-child(4) { animation-delay: 270ms, 1.35s; }
-.wm-mark .wm-letter:nth-child(5) { animation-delay: 360ms, 1.8s; }
+.wm-mark .wm-letter:nth-child(2) { animation-delay: 80ms, 0.35s; }
+.wm-mark .wm-letter:nth-child(3) { animation-delay: 160ms, 0.7s; }
+.wm-mark .wm-letter:nth-child(4) { animation-delay: 240ms, 1.05s; }
+.wm-mark .wm-letter:nth-child(5) { animation-delay: 320ms, 1.4s; }
+.wm-mark .wm-letter:nth-child(6) { animation-delay: 400ms, 1.75s; }
 
 @keyframes wm-in {
   0% { opacity: 0; transform: translateY(18px) scale(0.97); }
@@ -872,16 +456,17 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
 }
 @keyframes wm-wave {
   0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-7px) rotate(-1deg); }
+  50% { transform: translateY(-5px) rotate(-0.6deg); }
 }
 
-.wm-mark:hover .wm-stroke { color: rgba(227, 179, 65, 0.12); -webkit-text-stroke-color: rgba(247, 227, 174, 1); }
+.wm-mark:hover .wm-stroke { filter: brightness(1.12); -webkit-text-stroke-color: rgba(255, 255, 255, 0.85); }
 .wm-sheen {
   position: absolute;
   inset: 0;
   display: block;
+  white-space: nowrap;
   color: transparent;
-  background: linear-gradient(100deg, transparent 43%, rgba(255, 251, 235, 0.26) 47%, rgba(227, 179, 65, 0.32) 50%, rgba(255, 251, 235, 0.26) 53%, transparent 57%);
+  background: linear-gradient(100deg, transparent 43%, rgba(255, 255, 255, 0.45) 47%, rgba(226, 232, 240, 0.55) 50%, rgba(255, 255, 255, 0.45) 53%, transparent 57%);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -894,7 +479,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
 }
 
 /* ============================================================
-   Clan Level One — درع الكلان
+   Partner crest badge (Kick Arabic Partner)
    ============================================================ */
 .clan-crest {
   position: relative;
@@ -905,18 +490,17 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   border-radius: 18px;
   border: 1px solid transparent;
   background:
-    linear-gradient(150deg, rgba(62, 14, 26, 0.92), rgba(18, 3, 7, 0.95)) padding-box,
-    linear-gradient(120deg, rgba(255, 243, 214, 0.85), #e3b341 32%, #8a5e12 62%, #f7e3ae 100%) border-box;
-  box-shadow: inset 0 1px 0 rgba(255, 243, 214, 0.12), 0 18px 40px -20px rgba(0, 0, 0, 0.95), 0 0 26px -8px rgba(227, 179, 65, 0.35);
+    linear-gradient(150deg, rgba(21, 24, 34, 0.94), rgba(5, 5, 7, 0.97)) padding-box,
+    linear-gradient(120deg, rgba(248, 250, 252, 0.75), #94a3b8 35%, #334155 62%, #dc2626 100%) border-box;
+  box-shadow: inset 0 1px 0 rgba(248, 250, 252, 0.12), 0 18px 40px -20px rgba(0, 0, 0, 0.95), 0 0 26px -8px rgba(226, 232, 240, 0.25);
   transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
-/* الدرع صار رابطاً لحساب الكلان — إشارة ↗ صغيرة + رفع خفيف عند المرور */
 .clan-crest:hover {
   transform: translateY(-2px);
-  box-shadow: inset 0 1px 0 rgba(255, 243, 214, 0.16), 0 22px 46px -20px rgba(0, 0, 0, 0.95), 0 0 36px -6px rgba(227, 179, 65, 0.6);
+  box-shadow: inset 0 1px 0 rgba(248, 250, 252, 0.16), 0 22px 46px -20px rgba(0, 0, 0, 0.95), 0 0 36px -6px rgba(226, 232, 240, 0.45);
 }
 .clan-crest:active { transform: translateY(0) scale(0.985); }
-.clan-crest:focus-visible { outline: 2px solid #e3b341; outline-offset: 3px; }
+.clan-crest:focus-visible { outline: 2px solid #e2e8f0; outline-offset: 3px; }
 .clan-crest-go {
   display: grid;
   place-items: center;
@@ -925,97 +509,68 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   flex: none;
   margin-inline-start: 3px;
   border-radius: 8px;
-  border: 1px solid rgba(227, 179, 65, 0.35);
-  color: rgba(247, 227, 174, 0.72);
+  border: 1px solid rgba(226, 232, 240, 0.3);
+  color: rgba(248, 250, 252, 0.78);
   transition: color 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 .clan-crest-go svg { width: 12px; height: 12px; }
 .clan-crest:hover .clan-crest-go {
-  color: #1b0509;
+  color: #050507;
   border-color: transparent;
-  background: linear-gradient(150deg, #fff3d6, #e3b341 60%, #b8860b);
+  background: linear-gradient(150deg, #ffffff, #e2e8f0 60%, #94a3b8);
 }
 .clan-crest-shield {
   position: relative;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: radial-gradient(125% 125% at 50% 0%, #3e0e1a 0%, #1b0509 60%, #120307 100%);
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: radial-gradient(125% 125% at 50% 0%, #1e2330 0%, #0a0b10 60%, #050507 100%);
   box-shadow:
-    inset 0 0 0 1.2px rgba(227, 179, 65, 0.6),
-    inset 0 1px 0 rgba(255, 243, 214, 0.16),
-    0 8px 20px -8px rgba(0, 0, 0, 0.9),
-    0 0 24px -8px rgba(227, 179, 65, 0.6);
+    inset 0 0 0 1.2px rgba(226, 232, 240, 0.48),
+    inset 0 1px 0 rgba(248, 250, 252, 0.16),
+    0 8px 20px -8px rgba(0, 0, 0, 0.95),
+    0 0 24px -8px rgba(226, 232, 240, 0.4);
 }
-.clan-crest-shield img {
-  width: 30px;
-  height: 37px;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
-}
-.clan-crest-shield b {
-  position: absolute;
-  right: -7px;
-  bottom: -7px;
-  min-width: 19px;
-  padding: 0 3px;
-  border-radius: 7px;
-  background: #1b0509;
-  border: 1px solid rgba(227, 179, 65, 0.6);
-  color: #f7e3ae;
-  font-family: "Bangers", "Outfit", cursive;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  line-height: 16px;
-  text-align: center;
-}
-.clan-crest-txt { display: grid; gap: 1px; }
+.clan-crest-txt { display: grid; gap: 2px; }
 .clan-crest-txt i {
   font-style: normal;
   font-size: 9px;
   font-weight: 900;
-  letter-spacing: 0.34em;
-  color: rgba(227, 179, 65, 0.7);
+  letter-spacing: 0.3em;
+  color: rgba(148, 163, 184, 0.85);
 }
 .clan-crest-txt em {
   font-style: normal;
-  font-family: "Bangers", "Outfit", cursive;
-  font-size: 23px;
-  line-height: 0.95;
+  font-family: "Chakra Petch", "Outfit", sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
   letter-spacing: 0.06em;
   color: transparent;
-  background: linear-gradient(168deg, #fff3d6 0%, #e3b341 34%, #9a6b15 58%, #f7e3ae 78%, #b8860b 100%);
+  background: linear-gradient(168deg, #ffffff 0%, #e2e8f0 42%, #94a3b8 100%);
   -webkit-background-clip: text;
   background-clip: text;
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.7));
 }
 .clan-tag {
   display: inline-flex;
   align-items: center;
   padding: 8px 14px;
   border-radius: 14px;
-  border: 1px solid rgba(194, 30, 58, 0.5);
-  background: linear-gradient(160deg, rgba(194, 30, 58, 0.22), rgba(194, 30, 58, 0.06));
-  color: #e4506a;
+  border: 1px solid rgba(220, 38, 38, 0.52);
+  background: linear-gradient(160deg, rgba(220, 38, 38, 0.22), rgba(220, 38, 38, 0.05));
+  color: #fca5a5;
   font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.06em;
-  box-shadow: 0 0 22px -8px rgba(228, 80, 106, 0.8);
+  box-shadow: 0 0 22px -8px rgba(220, 38, 38, 0.75);
   user-select: none;
-}
-.clan-ar {
-  font-family: "Cairo", "Tajawal", sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: rgba(255, 247, 236, 0.42);
 }
 
 /* ============================================================
-   Hero stat tiles — مربعات الأرقام في الواجهة
+   Hero stat tiles — dark steel chrome tiles
    ============================================================ */
 .stat-tile {
   position: relative;
@@ -1024,9 +579,9 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   text-align: center;
   padding: 13px 8px 12px;
   border-radius: 18px;
-  border: 1px solid rgba(227, 179, 65, 0.16);
-  background: linear-gradient(168deg, rgba(62, 14, 26, 0.6) 0%, rgba(27, 5, 9, 0.72) 55%, rgba(18, 3, 7, 0.82) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 243, 214, 0.08), 0 16px 32px -20px rgba(0, 0, 0, 0.95);
+  border: 1px solid rgba(226, 232, 240, 0.16);
+  background: linear-gradient(168deg, rgba(30, 35, 48, 0.65) 0%, rgba(10, 11, 16, 0.82) 55%, rgba(5, 5, 7, 0.92) 100%);
+  box-shadow: inset 0 1px 0 rgba(248, 250, 252, 0.08), 0 16px 32px -20px rgba(0, 0, 0, 0.95);
   backdrop-filter: blur(6px);
 }
 .stat-tile::before {
@@ -1034,7 +589,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   position: absolute;
   inset: -40% -10% auto -55%;
   height: 180%;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 243, 214, 0.1) 48%, transparent 62%);
+  background: linear-gradient(105deg, transparent 35%, rgba(248, 250, 252, 0.08) 48%, transparent 62%);
   pointer-events: none;
 }
 .stat-tile-line {
@@ -1044,31 +599,31 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   right: 22%;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, transparent, rgba(227, 179, 65, 0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(226, 232, 240, 0.55), transparent);
 }
 .stat-tile-hot {
-  border-color: rgba(227, 179, 65, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 243, 214, 0.16), 0 0 30px -10px rgba(227, 179, 65, 0.55),
+  border-color: rgba(226, 232, 240, 0.42);
+  box-shadow: inset 0 1px 0 rgba(248, 250, 252, 0.16), 0 0 30px -10px rgba(226, 232, 240, 0.38),
     0 16px 32px -20px rgba(0, 0, 0, 0.95);
 }
-.stat-tile-hot .stat-tile-line { background: linear-gradient(90deg, transparent, #f7e3ae, transparent); }
+.stat-tile-hot .stat-tile-line { background: linear-gradient(90deg, transparent, #ffffff, #dc2626, transparent); }
 .stat-tile-v {
   font-size: clamp(21px, 5.4vw, 30px);
   line-height: 1.05;
   letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
   color: transparent;
-  background: linear-gradient(168deg, #fff3d6 0%, #e3b341 36%, #9a6b15 60%, #f7e3ae 80%, #b8860b 100%);
+  background: linear-gradient(168deg, #ffffff 0%, #e2e8f0 40%, #64748b 65%, #f8fafc 85%, #94a3b8 100%);
   -webkit-background-clip: text;
   background-clip: text;
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.65));
 }
 .stat-tile-l {
   margin-top: 4px;
   font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(248, 250, 252, 0.46);
 }
 @media (min-width: 768px) {
   .stat-tile { padding: 16px 12px 14px; border-radius: 20px; }
@@ -1076,7 +631,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
 }
 
 /* ============================================================
-   Media modal (in-site Kick player)
+   Media modal
    ============================================================ */
 .modal-backdrop {
   animation: modal-back 0.25s ease forwards;
@@ -1092,7 +647,6 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
 
 /* ============================================================
   =====  PERFORMANCE GUARDS  =====
-   أخفف التأثيرات الثقيلة على الجوال — نفس الشكل، أداء أسرع
    ============================================================ */
 @media (max-width: 767px) {
   html, html * {
@@ -1106,23 +660,16 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   }
 
   .glass { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-  .glass-soft { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 247, 236, 0.055); }
+  .glass-soft { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(248, 250, 252, 0.05); }
   .card-sheen::before { animation: none; opacity: 0; }
   .grain::after { display: none; }
   .profile-scanner { animation-duration: 5s; }
   .live-dot { animation: none; }
-
-  /* المربعات الرقمية: blur إضافي فوق backdrop-filter العام = إعادة رسم لكل إطار */
   .stat-tile { backdrop-filter: none; -webkit-backdrop-filter: none; }
-
-  /* الشعار المتحرّك: نبض الوهج + لمعان النص = أغلى رسميتين على الجوال.
-     الحركة الدخول (wm-in) تبقى، والموجبة المستمرة تُطفأ. */
   .wm-letter { animation: wm-in 0.6s var(--ease) forwards; }
   .wm-sheen { animation: none; opacity: 0; }
   .wm-mark::before { animation: none; filter: none; opacity: 0.7; transform: scale(1); }
   .wm-mark { filter: none; }
-
-  /* الأورورا: تدوير/تعتيم مستمر لدوائر نصف-قطرية كبيرة */
   .animate-aurora { animation: none; }
 }
 
@@ -1130,7 +677,6 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   .btn-arena:hover { transform: none; }
 }
 
-/* منع الحركات لما المستخدم ما يبيها */
 @media (prefers-reduced-motion: reduce) {
   .card-sheen::before,
   .profile-3d-ring,
@@ -1142,5 +688,4 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bord
   .live-dot { animation: none !important; opacity: 1 !important; }
 }
 
-/* صور: منع القفز عند التحميل */
 img { max-width: 100%; }

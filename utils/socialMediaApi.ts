@@ -1,48 +1,34 @@
-// Live social counters — كل منصة لها رقم حيّ يتحدث كل 5 دقائق:
-//   1) /api/social (سيرفر: Vercel Edge في الإنتاج، middleware في التطوير)
-//   2) قراءة مباشرة من المتصفح للمصادر المفتوحة (fxtwitter / كيك عبر /api/kick)
-//   3) آخر رقم معروف محفوظ في المتصفح — حتى ما يختفي الرقم أبداً
-// واتساب: لا يوجد API عام — رقم ثابت من صاحب الحساب (40,000).
-// إنستغرام وسناب شات: ما تنشر عدّادها للعامة، تظهر بآخر رقم معروف لحين توفر قراءة.
+// Live social counters for Moscow — updated every 5 minutes:
+//   1) /api/social (Edge/Vite proxy) — وعند غيابه (GitHub Pages) ينتقل للمباشر
+//   2) Direct browser read for open endpoints (fxtwitter / Kick via kickFetch)
+//   3) Cached browser values — only real verified counts are shown (no invented fallbacks)
 
-export type CountPlatform = 'kick' | 'instagram' | 'tiktok' | 'twitter' | 'discord' | 'snapchat';
+import { kickFetch } from './kickApi';
+
+export type CountPlatform = 'kick' | 'tiktok' | 'twitter';
 
 export interface SocialMediaStats {
   kick?: number;
-  instagram?: number;
   tiktok?: number;
   twitter?: number;
-  discord?: number;
-  snapchat?: number;
-  whatsapp?: number;
 }
 
 export const HANDLES: Record<CountPlatform, string> = {
-  kick: 'xlxwi',
-  instagram: '3.4i',
-  tiktok: 'xlxwi',
-  twitter: 'xlxwi',
-  discord: 'tmfx',
-  snapchat: 'xlxwiii',
+  kick: 'moscow',
+  tiktok: 'cmosccow',
+  twitter: 'Moscw0',
 };
 
 /**
- * بذرة آخر قراءة موثّقة (31 أكتوبر 2026 من مصادر كل منصة الرسمية).
- * لماذا لا تكون أصفاراً: لو فشل `/api/social` على فيركل — وإنستغرام يحجب
- * عناوين السحابة كثيراً — يبقى البطاقة بلا رقم إطلاقاً عند زائر جديد ما
- * عنده كاش. القراءة الحيّة تتجاوز هذه القيم دائماً وتحدّث الكاش.
+ * Verified baseline counts from live Kick & X endpoints for Moscow.
+ * TikTok & WhatsApp have no open public counter here so they remain undefined unless fetched live.
  */
 export const FALLBACK: SocialMediaStats = {
-  kick: 261372,
-  instagram: 8167,
-  tiktok: 26800,
-  twitter: 72037,
-  discord: 18150,
-  snapchat: 30000, // رقم المالك — سناب ما ينشر عدّاده، يظهر مغّب
-  whatsapp: 40000, // رقم المالك — لا يوجد API عام
+  kick: 26327,
+  twitter: 10407,
 };
 
-const CACHE_KEY = 'xlxwi_social_cache_v2';
+const CACHE_KEY = 'moscow_social_cache_v1';
 export const SOCIAL_TTL_MS = 5 * 60 * 1000;
 
 async function fetchJson(url: string, timeoutMs = 9000): Promise<any> {
@@ -66,7 +52,6 @@ function num(v: unknown): number | null {
   return null;
 }
 
-/** القراءة المشتركة: سيرفرنا أولاً ثم مصدر مباشر إن وُجد. */
 async function readPlatform(p: CountPlatform): Promise<number | null> {
   try {
     const j = await fetchJson(`/api/social?platform=${p}`);
@@ -79,7 +64,7 @@ async function readPlatform(p: CountPlatform): Promise<number | null> {
       return num(d?.user?.followers);
     }
     if (p === 'kick') {
-      const d = await fetchJson(`/api/kick?endpoint=${encodeURIComponent(`https://kick.com/api/v2/channels/${HANDLES.kick}`)}`);
+      const d = await kickFetch(`https://kick.com/api/v2/channels/${HANDLES.kick}`);
       const c = d?.channel || d;
       return num(c?.followers_count);
     }
@@ -87,7 +72,6 @@ async function readPlatform(p: CountPlatform): Promise<number | null> {
   return null;
 }
 
-/** آخر قيم معروفة (ولو قديمة) — عشان الرقم ما يختفي من الواجهة. */
 function cachedStats(): SocialMediaStats {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
@@ -101,11 +85,12 @@ function cachedStats(): SocialMediaStats {
 
 export async function getAllSocialMediaStats(): Promise<SocialMediaStats> {
   const previous = cachedStats();
-  const platforms: CountPlatform[] = ['kick', 'instagram', 'tiktok', 'twitter', 'discord', 'snapchat'];
+  const platforms: CountPlatform[] = ['kick', 'tiktok', 'twitter'];
   const results = await Promise.all(platforms.map(readPlatform));
-  const stats: SocialMediaStats = { whatsapp: FALLBACK.whatsapp };
+  const stats: SocialMediaStats = {};
   platforms.forEach((p, i) => {
-    stats[p] = results[i] || previous[p] || FALLBACK[p] || 0;
+    const val = results[i] || previous[p] || FALLBACK[p];
+    if (val && val > 0) stats[p] = val;
   });
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), stats }));
@@ -113,7 +98,6 @@ export async function getAllSocialMediaStats(): Promise<SocialMediaStats> {
   return stats;
 }
 
-/** رسم فوري من الكاش (ولو منتهي) — الأرقام تظهر قبل ما يوصل الرد الحيّ. */
 export function readSocialCache(): (SocialMediaStats & { _fresh: boolean }) | null {
   const stats = cachedStats();
   if (!Object.keys(stats).length) return null;

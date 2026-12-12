@@ -165,7 +165,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({ target, onClose, channel
 
           {/* footer strip */}
           <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-gold/10 bg-gradient-to-b from-transparent to-wine-950">
-            <p className="text-[10px] font-bold tracking-[0.2em] text-white/30 uppercase" dir="ltr">XLXWI · CLAN LEVEL ONE</p>
+            <p className="text-[10px] font-bold tracking-[0.2em] text-white/30 uppercase" dir="ltr">MOSCOW · KICK PARTNER</p>
             <a href={kickUrl} target="_blank" rel="noopener noreferrer" className="sm:hidden text-[11px] font-black text-gold/70 hover:text-gold">
               {L('افتح في كيك', 'Open on Kick')}
             </a>

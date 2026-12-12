@@ -1,22 +1,23 @@
 // ============================================================
-//  Botrix leaderboard — المصدر الموحد لأهل الشات
-//  يستخدمه: ChatLegends (أساطير الشات) + بطاقة ساعات مشاهدة الكلان
-//  كاش 5 دقائق (ذاكرة + localStorage) عشان ما نضرب الـ API مع كل رسالة
+//  Botrix leaderboard — live chat activity for Moscow on Kick
+//  Used by: ChatLegends + hero watch-hours tile
+//  5-minute memory + localStorage cache
 // ============================================================
+
+import { kickFetch } from './kickApi';
 
 export interface BotrixEntry {
   level: number;
-  watchtime: number; // بالدقائق — تقارب النقاط 1:1 يؤكد الوحدة
+  watchtime: number; // in minutes
   xp: number;
   points: number;
   name: string;
 }
 
-const API_URL =
-  '/api/kick?endpoint=' +
-  encodeURIComponent('https://botrix.live/api/public/leaderboard?platform=kick&user=xlxwi');
+// botrix.live يمنع CORS للمتصفح — kickFetch يجرّب البروكسي ثم الوكلاء العامين
+const API_URL = 'https://botrix.live/api/public/leaderboard?platform=kick&user=moscow';
 
-const CACHE_KEY = 'xlxwi_botrix_cache_v1';
+const CACHE_KEY = 'moscow_botrix_cache_v1';
 const TTL_MS = 5 * 60 * 1000;
 
 let memCache: { at: number; data: BotrixEntry[] } | null = null;
@@ -65,7 +66,6 @@ function writeCache(data: BotrixEntry[]) {
   } catch {}
 }
 
-/** يجلب المتصدرين (كاش 5 دقائق + دمج الطلبات المتزامنة). يرجع [] عند الفشل. */
 export async function fetchBotrixLeaderboard(force = false): Promise<BotrixEntry[]> {
   if (!force) {
     const hit = readCache();
@@ -74,9 +74,8 @@ export async function fetchBotrixLeaderboard(force = false): Promise<BotrixEntry
   if (inflight) return inflight;
   inflight = (async () => {
     try {
-      const res = await fetch(API_URL);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
+      const json = await kickFetch(API_URL);
+      if (!json) throw new Error('kickFetch failed');
       const data = normalize(json);
       if (data.length > 0) writeCache(data);
       return data.length > 0 ? data : readCache() || [];

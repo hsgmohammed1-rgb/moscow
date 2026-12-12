@@ -1,7 +1,6 @@
-// Vercel Edge Function — Live Social Counters API
-// GET /api/social?platform=kick|tiktok|instagram|twitter|discord|snapchat
+// Vercel Edge Function — Live Social Counters API for Moscow
+// GET /api/social?platform=kick|tiktok|twitter
 // Server-side fetch = no CORS issues, fresh numbers every call.
-// Vercel caches success responses for 4 minutes (s-maxage).
 
 export const config = {
   runtime: 'edge',
@@ -11,12 +10,9 @@ const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
 const HANDLES = {
-  kick: 'xlxwi',
-  tiktok: 'xlxwi',
-  instagram: '3.4i',
-  twitter: 'xlxwi',
-  discord: 'tmfx',
-  snapchat: 'xlxwiii',
+  kick: 'moscow',
+  tiktok: 'cmosccow',
+  twitter: 'Moscw0',
 } as const;
 
 type Platform = keyof typeof HANDLES;
@@ -82,58 +78,27 @@ async function fetchMarkdown(url: string, timeoutMs = 14000): Promise<string> {
   }
 }
 
-/** "26.7K Followers" من نص الصفحة — أول نتيجة هي رقم الحساب نفسه */
 function parseFollowersFromText(text: string): number | null {
   const m = String(text || '').match(/([\d][\d.,]*\s*[KMB]?)\s*\*{0,2}\s*(?:Followers|followers|subscribers|Subscribers)/);
   return m ? parseCompact(m[1]) : null;
 }
 
 async function getKick(): Promise<{ count: number; source: string }> {
-  const d = await fetchJson(`https://kick.com/api/v2/channels/${HANDLES.kick}`);
+  const d = await fetchJson(`https://kick.com/api/v2/channels/${HANDLES.kick}`, 9000, { 'User-Agent': 'Mozilla/5.0' });
   const n = parseCompact(d?.channel?.followers_count ?? d?.followers_count);
   if (!n) throw new Error('kick: empty');
   return { count: n, source: 'kick_v2' };
 }
 
-async function getDiscord(): Promise<{ count: number; source: string }> {
-  const d = await fetchJson(`https://discord.com/api/v9/invites/${HANDLES.discord}?with_counts=true`);
-  const n = parseCompact(d?.approximate_member_count);
-  if (!n) throw new Error('discord: empty');
-  return { count: n, source: 'discord_invite' };
-}
-
-async function getSnapchat(): Promise<{ count: number; source: string }> {
-  // 1) JSON-LD الرسمي — interactionStatistic / subscriberCount
-  try {
-    const html = await fetchText(`https://www.snapchat.com/add/${HANDLES.snapchat}`);
-    const ld = html.match(/"subscriberCount"\s*:\s*"?([\d.]+[KMB]?)"?/i)?.[1]
-      || html.match(/"userInteractionCount"\s*:\s*"?([\d.]+[KMB]?)"?/i)?.[1];
-    const n = ld ? parseCompact(ld) : null;
-    if (n) return { count: n, source: 'json_ld' };
-  } catch {}
-  // 2) نص الصفحة عبر قارئ
-  try {
-    const txt = await fetchMarkdown(`https://www.snapchat.com/@${HANDLES.snapchat}`);
-    const n = parseFollowersFromText(txt);
-    if (n) return { count: n, source: 'reader' };
-  } catch {}
-  throw new Error('snapchat: no public counter');
-}
-
 async function getTikTok(): Promise<{ count: number; source: string }> {
-  // 1) TikMatrix — open JSON, exact count
+  // 1) TikTok profile HTML hydration payload
   try {
-    const d = await fetchJson(`https://user.tikmatrix.com/api/user?username=${HANDLES.tiktok}`);
-    const n = parseCompact(d?.stats?.Followers);
-    if (n) return { count: n, source: 'tikmatrix' };
+    const html = await fetchText(`https://www.tiktok.com/@${HANDLES.tiktok}`);
+    const match = html.match(/"followerCount"\s*:\s*(\d+)/);
+    const n = match ? parseCompact(match[1]) : null;
+    if (n) return { count: n, source: 'tiktok_html' };
   } catch {}
-  // 2) Countik
-  try {
-    const d = await fetchJson(`https://countik.com/api/tiktok/@${HANDLES.tiktok}`);
-    const n = parseCompact(d?.followerCount ?? d?.followers ?? d?.follower_count);
-    if (n) return { count: n, source: 'countik' };
-  } catch {}
-  // 3) نص صفحة البروفايل
+  // 2) Reader fallback
   try {
     const txt = await fetchMarkdown(`https://www.tiktok.com/@${HANDLES.tiktok}`);
     const n = parseFollowersFromText(txt);
@@ -160,83 +125,12 @@ async function getTwitter(): Promise<{ count: number; source: string }> {
   throw new Error('twitter: all sources failed');
 }
 
-/** معرّف تطبيق إنستغرام العام (الويب) — بدونه ترجع 429 دائماً */
-const IG_APP_ID = '936619743392459';
-const IG_HEADERS = {
-  'x-ig-app-id': IG_APP_ID,
-  Origin: 'https://www.instagram.com',
-  Referer: `https://www.instagram.com/${HANDLES.instagram}/`,
-};
-
-/** إنستغرام ينشر عدّاده للزواحف فقط — المتصفح العادي ياخد جدار تسجيل دخول */
-const IG_CRAWLER_UA =
-  'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
-
-/** يستخرج "N Followers" من أي نص (og:description أو بيانات مضمّنة) */
-function followersFromText(text: string): number | null {
-  const s = String(text || '');
-  const m =
-    s.match(/([\d.,]+[KMB]?)\s+(?:Followers|متابع)/i) ||
-    s.match(/"follower_count"\s*:\s*"?([\d.,]+[KMB]?)"?/i) ||
-    s.match(/"edge_followed_by"\s*:\s*\{\s*"count"\s*:\s*([\d]+)/i);
-  return m ? parseCompact(m[1]) : null;
-}
-
-async function getInstagram(): Promise<{ count: number; source: string }> {
-  // 1) واجهة الويب الخاصة — أدق مصدر (تشتغل من سيرفر غير محجوب)
-  for (const host of ['i.instagram.com', 'www.instagram.com']) {
-    try {
-      const d = await fetchJson(
-        `https://${host}/api/v1/users/web_profile_info/?username=${HANDLES.instagram}`,
-        9000,
-        IG_HEADERS,
-      );
-      const n = parseCompact(d?.data?.user?.edge_followed_by?.count ?? d?.user?.follower_count);
-      if (n) return { count: n, source: `web_profile_info:${host}` };
-    } catch {}
-  }
-  // 2) ?__a=1&__d=dis — نفس البيانات بصيغة أخرى
-  try {
-    const d = await fetchJson(
-      `https://www.instagram.com/api/v1/users/web_profile_info/?username=${HANDLES.instagram}&__a=1&__d=dis`,
-      9000,
-      IG_HEADERS,
-    );
-    const n = parseCompact(d?.user?.follower_count ?? d?.data?.user?.edge_followed_by?.count);
-    if (n) return { count: n, source: 'web_profile_dis' };
-  } catch {}
-  // 3) HTML البروفايل بواصفة زاحف — إنستغرام يعيد للزواحف الصفحة الكاملة
-  //    وفيها og:description ("8,175 Followers, …")، بينما يرد للمتصفح بقشرة JS فارغة
-  const ogFromHtml = (html: string) => {
-    const og = html.match(/property="og:description"\s+content="([^"]+)"/)?.[1] || '';
-    return followersFromText(og) ?? followersFromText(html);
-  };
-  try {
-    const html = await fetchText(`https://www.instagram.com/${HANDLES.instagram}/?hl=en`, 12000, { 'User-Agent': IG_CRAWLER_UA });
-    const n = ogFromHtml(html);
-    if (n) return { count: n, source: 'og_description_crawler' };
-  } catch {}
-  // 4) نفس المحاولة بواصفة متصفح عادي
-  try {
-    const html = await fetchText(`https://www.instagram.com/${HANDLES.instagram}/`);
-    const n = ogFromHtml(html);
-    if (n) return { count: n, source: 'og_description' };
-  } catch {}
-  // 5) نص الصفحة عبر قارئ (يحتاج الحساب يكون غير مقفل بتسجيل دخول)
-  try {
-    const txt = await fetchMarkdown(`https://www.instagram.com/${HANDLES.instagram}/`);
-    const n = followersFromText(txt);
-    if (n) return { count: n, source: 'reader' };
-  } catch {}
-  throw new Error('instagram: all sources failed (login-walled)');
-}
-
 export default async function handler(request: Request) {
   const { searchParams } = new URL(request.url);
   const platform = (searchParams.get('platform') || '').toLowerCase() as Platform;
 
   if (!platform || !(platform in HANDLES)) {
-    return new Response(JSON.stringify({ error: 'Use ?platform=kick|tiktok|instagram|twitter|discord|snapchat' }), {
+    return new Response(JSON.stringify({ error: 'Use ?platform=kick|tiktok|twitter' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
     });
@@ -246,10 +140,7 @@ export default async function handler(request: Request) {
     const loaders: Record<Platform, () => Promise<{ count: number; source: string }>> = {
       kick: getKick,
       tiktok: getTikTok,
-      instagram: getInstagram,
       twitter: getTwitter,
-      discord: getDiscord,
-      snapchat: getSnapchat,
     };
     const { count, source } = await loaders[platform]();
     return new Response(JSON.stringify({ platform, count, source, updatedAt: new Date().toISOString() }), {

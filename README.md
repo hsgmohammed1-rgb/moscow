@@ -174,17 +174,22 @@ npm i -g vercel
 vercel --prod
 ```
 
-> **مهم:** بيانات كيك وشات كيك تمرّ عبر دالة `api/kick.ts`. هذه لا تعمل على GitHub Pages
-> (لا توجد دوال سيرفر هناك)، فالموقع يحتاج **Vercel** أو أي مستضيف يدعمها.
-> النطاق الحالي في وسوم `canonical` و`og:url` و`sitemap.xml` هو `https://xlxwi.vercel.app/` —
-> غيّره إن أعطى Vercel مشروعك اسماً مختلفاً.
+> **مهم:** بيانات كيك تمرّ عبر دالة `api/kick.ts` على Vercel — لكن الموقع لا يعتمد عليها وحدها الآن:
+> `utils/kickApi.ts` يجرّب **البروكسي ثم الاتصال المباشر ثم وكلاء CORS**، فيعمل كل شيء حتى على
+> **GitHub Pages** (بلا دوال سيرفر). النطاق في وسوم `canonical` و`og:url` و`sitemap.xml`
+> هو `https://moscw0.vercel.app/` — غيّره إن بدّل Vercel اسم المشروع.
 
-### Deploy to GitHub Pages (بدون دوال — الشات وأرقام كيك تتعطل)
+### Deploy to GitHub Pages (تلقائي عبر GitHub Actions)
 
-```bash
-# One command — builds + deploys (base path /xlxwi/)
-npm run deploy
-```
+المجلد `.github/workflows/deploy.yml` يبني وينشر تلقائياً عند كل دفع لـ `main`:
+فعّل **Settings → Pages → Source: GitHub Actions** مرة واحدة، وبعدها كل دفع = نشر.
+الرابط يصبح `https://hsg117.github.io/xlxwi/` (base نسبي `./` في `vite.config.ts` يجعله يعمل
+تحت أي مجلد فرعي).
+
+### صورة المشاركة (Open Graph)
+
+البانر `public/og-cover.png` مقاس **1200×630** — مصدره `og-banner-source.html`
+(افتحه بالمتصفح وصوّر الصفحة لتجديده)، ويظهر عند مشاركة الرابط في ديسكورد/واتساب/تويتر/فيسبوك.
 
 ---
 

@@ -56,9 +56,9 @@ const compact = (n: number, lang: Language): string => {
     return n.toLocaleString();
 };
 
-const GOLD_FOIL = 'linear-gradient(150deg, #FFF3D6, #E3B341 58%, #B8860B)';
+const CHROME_FOIL = 'linear-gradient(150deg, #FFFFFF, #E2E8F0 58%, #94A3B8)';
 
-/** خط بياني مصغّر لتغيّر عدد المشاهدين — من العينات الحقيقية التي تجمعها الصفحة */
+/** خط بياني مصغّر لتغيّر عدد المشاهدين */
 const Sparkline: React.FC<{ points: number[]; className?: string }> = ({ points, className }) => {
     if (points.length < 2) return null;
     const max = Math.max(...points);
@@ -69,11 +69,11 @@ const Sparkline: React.FC<{ points: number[]; className?: string }> = ({ points,
     return (
         <svg viewBox="0 0 100 28" preserveAspectRatio="none" className={className} aria-hidden="true">
             <path d={`${d} L100,28 L0,28 Z`} fill="url(#sparkFill)" />
-            <path d={d} fill="none" stroke="#E3B341" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <path d={d} fill="none" stroke="#E2E8F0" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             <defs>
                 <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#E3B341" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#E3B341" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#E2E8F0" stopOpacity="0.35" />
+                    <stop offset="100%" stopColor="#E2E8F0" stopOpacity="0" />
                 </linearGradient>
             </defs>
         </svg>
@@ -231,18 +231,17 @@ export const LiveTheater: React.FC<LiveTheaterProps> = ({ lang, stream, channelS
 
     return (
         <div className="relative rounded-[32px] p-[1.5px] bg-gradient-to-b from-gold/55 via-gold/[0.12] to-white/[0.07] shadow-[0_34px_100px_rgba(0,0,0,0.6)]">
-            {/* توهّج المسرح — ذهب فوق، برجندوليت تحته */}
             <div className="absolute -inset-4 rounded-[40px] pointer-events-none"
-                style={{ background: 'radial-gradient(ellipse 58% 44% at 50% 4%, rgba(227,179,65,0.14) 0%, transparent 70%)' }} />
+                style={{ background: 'radial-gradient(ellipse 58% 44% at 50% 4%, rgba(226,232,240,0.12) 0%, transparent 70%)' }} />
             <div className="absolute -inset-4 rounded-[40px] pointer-events-none"
-                style={{ background: 'radial-gradient(ellipse 46% 40% at 18% 100%, rgba(110,27,43,0.32) 0%, transparent 72%)' }} />
+                style={{ background: 'radial-gradient(ellipse 46% 40% at 18% 100%, rgba(220,38,38,0.16) 0%, transparent 72%)' }} />
 
             <div className="relative rounded-[31px] overflow-hidden bg-gradient-to-b from-wine-950/[0.97] via-wine-900/[0.93] to-wine-950/[0.97]">
                 {/* ===== شريط الحالة العلوي ===== */}
                 <div className="flex items-center gap-2 px-3 md:px-5 py-3 border-b border-gold/[0.14] bg-gradient-to-b from-white/[0.07] to-transparent">
                     <span className="inline-flex items-center gap-1.5 text-[10px] font-black px-3 py-1.5 rounded-full text-wine-950 tracking-[0.18em]"
-                        style={{ background: GOLD_FOIL, boxShadow: '0 0 22px rgba(227,179,65,0.5), inset 0 1px 0 rgba(255,255,255,0.5)' }}>
-                        <span className="w-1.5 h-1.5 rounded-full bg-wine-900 animate-pulse" />{tr.live}
+                        style={{ background: CHROME_FOIL, boxShadow: '0 0 22px rgba(226,232,240,0.35), inset 0 1px 0 rgba(255,255,255,0.65)' }}>
+                        <span className="w-1.5 h-1.5 rounded-full bg-crimson animate-pulse" />{tr.live}
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-black px-3 py-1.5 rounded-full bg-white/[0.05] border border-gold/20 text-gold-light" dir="ltr">
                         <svg className="w-3.5 h-3.5 opacity-70" fill="none" viewBox="0 0 24 24">{ICONS.clock}</svg>
@@ -274,8 +273,8 @@ export const LiveTheater: React.FC<LiveTheaterProps> = ({ lang, stream, channelS
                             </div>
                             {/* شرائح عائمة فوق الشاشة */}
                             <div className="absolute top-3 start-3 flex items-center gap-2 pointer-events-none">
-                                <span className="inline-flex items-center gap-1.5 text-[10px] font-black px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur border border-gold/45 text-gold-light tracking-widest">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse shadow-[0_0_10px_#E3B341]" />{tr.live}
+                                <span className="inline-flex items-center gap-1.5 text-[10px] font-black px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur border border-crimson/55 text-white tracking-widest">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-crimson animate-pulse shadow-[0_0_10px_#DC2626]" />{tr.live}
                                 </span>
                             </div>
                             <div className="absolute bottom-3 end-3 flex items-center gap-2 pointer-events-none">
@@ -291,7 +290,7 @@ export const LiveTheater: React.FC<LiveTheaterProps> = ({ lang, stream, channelS
                                 <div className="min-w-0 flex-1">
                                     <h3 className="text-[17px] md:text-2xl font-black text-white leading-tight" title={stream.title}>{stream.title || tr.never}</h3>
                                     <p className="text-[13px] md:text-sm font-bold mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-                                        <span className="nav-wm font-gaming text-[15px] md:text-[17px] tracking-[0.05em]" dir="ltr">XLXWI</span>
+                                        <span className="nav-wm font-gaming text-[15px] md:text-[17px] tracking-[0.05em]" dir="ltr">MOSCOW</span>
                                         {stream.verified && (
                                             <span className="inline-flex items-center gap-1 text-[10px] font-black text-gold/70">
                                                 <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1.5l2.5 2.1 3.3-.3.9 3.2 2.8 1.8-1.4 3 1.4 3-2.8 1.8-.9 3.2-3.3-.3L12 22.5l-2.5-2.1-3.3.3-.9-3.2L2.5 15.7l1.4-3-1.4-3 2.8-1.8.9-3.2 3.3.3L12 1.5zm4.1 8.6l-1.3-1.3-4 4-2.5-2.5-1.3 1.3 3.8 3.8 5.3-5.3z" /></svg>
@@ -339,16 +338,16 @@ export const LiveTheater: React.FC<LiveTheaterProps> = ({ lang, stream, channelS
                             <div className="flex flex-wrap items-center gap-2">
                                 <a href={`https://kick.com/${channelSlug}`} target="_blank" rel="noopener noreferrer"
                                     className="btn-arena inline-flex items-center gap-2 h-11 px-5 rounded-2xl text-wine-950 text-[13px] font-black"
-                                    style={{ background: GOLD_FOIL, boxShadow: '0 14px 30px -12px rgba(227,179,65,0.85), inset 0 1px 0 rgba(255,255,255,0.5)' }}>
+                                    style={{ background: CHROME_FOIL, boxShadow: '0 14px 30px -12px rgba(226,232,240,0.45), inset 0 1px 0 rgba(255,255,255,0.65)' }}>
                                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
                                     {ar ? 'شاهد على كيك' : 'Watch on Kick'}
                                 </a>
-                                <a href="https://kick.com/xlxwi/subscribe" target="_blank" rel="noopener noreferrer"
+                                <a href="https://kick.com/moscow/subscribe" target="_blank" rel="noopener noreferrer"
                                     className="btn-arena inline-flex items-center gap-2 h-11 px-4 rounded-2xl border border-gold/45 text-gold-light text-[13px] font-black hover:bg-gold/10 transition-colors">
                                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.6l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.1 6.7 19.1l1.1-6L3.4 8.9l6-.8L12 2.6z" /></svg>
                                     {tr.subscribe}
                                 </a>
-                                <a href="https://tip.dokan.sa/xlxwi" target="_blank" rel="noopener noreferrer"
+                                <a href="https://creators.sa/moscow" target="_blank" rel="noopener noreferrer"
                                     className="btn-arena inline-flex items-center gap-2 h-11 px-4 rounded-2xl border border-white/[0.09] bg-white/[0.05] text-white/80 text-[13px] font-black hover:border-gold/40 hover:text-white transition-colors">
                                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
                                     {tr.support}

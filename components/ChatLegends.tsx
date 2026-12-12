@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { fetchBotrixLeaderboard } from '../utils/botrixApi';
+import { kickFetch } from '../utils/kickApi';
 import './ChatLegends.css';
 
 /* ============================================================
@@ -23,8 +24,7 @@ const METRICS: { id: Metric; ar: string; unit: string; icon: string }[] = [
 
 /* صور كيك — كاش مشترك على مستوى الموديول */
 const AVATAR_CACHE = new Map<string, string>();
-const KICK_CH = (name: string) =>
-  '/api/kick?endpoint=' + encodeURIComponent(`https://kick.com/api/v2/channels/${name}`);
+const KICK_CH = (name: string) => `https://kick.com/api/v2/channels/${name}`;
 
 /** أرقام مقروءة ولو وصلت لملايين: 63,175 → 1.24M */
 const fmt = (v: number): string => {
@@ -107,9 +107,8 @@ export const ChatLegends: React.FC = () => {
         const batch = await Promise.all(
           names.slice(i, i + 4).map(async (n) => {
             try {
-              const r = await fetch(KICK_CH(n));
-              if (!r.ok) return null;
-              const d = await r.json();
+              const d = await kickFetch(KICK_CH(n));
+              if (!d) return null;
               const url: string = d?.user?.profile_pic || '';
               return url ? { n, url } : null;
             } catch {

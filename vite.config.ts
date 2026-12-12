@@ -7,6 +7,8 @@ import kickHandler from './api/kick.ts';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   return {
+    // نسبي حتى يعمل الموقع محلياً وتحت مجلد فرعي على GitHub Pages (/xlxwi/)
+    base: './',
     server: {
       port: 3000,
       host: '0.0.0.0',
