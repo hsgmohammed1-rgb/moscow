@@ -534,10 +534,9 @@ const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; pas
   // الضغط على الفيديو ينقلك لصفحة التسجيل على كيك مباشرة (مو داخل الموقع)
   const playVod = (v: any) => (e: React.MouseEvent) => {
     e.preventDefault();
-    const id = v?.video?.uuid || v?.uuid || v?.id;
-    const slug = v?.slug || v?.video?.slug || id;
-    if (!slug) return;
-    window.open(`https://kick.com/moscow/videos/${slug}`, '_blank', 'noopener,noreferrer');
+    const videoId = v?.video?.uuid || v?.uuid || v?.slug || v?.video?.slug || v?.id;
+    if (!videoId) return;
+    window.open(`https://kick.com/moscow/videos/${videoId}`, '_blank', 'noopener,noreferrer');
   };
   const isSubOnly = data.video?.status === 'subscriber_only' || data.video?.is_private === true;
   const fullDate = (() => {

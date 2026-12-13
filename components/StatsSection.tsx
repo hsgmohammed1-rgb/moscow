@@ -318,9 +318,7 @@ export const StatsSection: React.FC<StatsSectionProps> = ({ lang }) => {
     }
   };
   const vKickUrl = (v: any) => {
-    const slug = v?.slug || v?.video?.slug;
-    if (slug) return `https://kick.com/moscow/videos/${slug}`;
-    const id = v?.video?.uuid || v?.uuid || v?.id;
+    const id = v?.video?.uuid || v?.uuid || v?.slug || v?.video?.slug || v?.id;
     return id ? `https://kick.com/moscow/videos/${id}` : 'https://kick.com/moscow/videos';
   };
   // الضغط على الفيديو ينقلك لصفحة الفيديو على كيك مباشرة (مو داخل الموقع)

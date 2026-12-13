@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Language } from '../types';
 import { DiscordIcon } from './Icons';
 
@@ -15,18 +15,30 @@ interface DiscordInviteMeta {
   online: number;
 }
 
-const SPARKS = Array.from({ length: 18 }, (_, i) => {
-  const angle = (i / 18) * Math.PI * 2;
-  const dist = 64 + (i % 3) * 34;
+/* شرارات لحظة القص — موزّعة دائرياً حول مركز الشريط */
+const SPARKS = Array.from({ length: 30 }, (_, i) => {
+  const angle = (i / 30) * Math.PI * 2 + 0.35;
+  const dist = 70 + (i % 5) * 34;
+  const palette = ['#FFFFFF', '#DCE6F7', '#DC2626', '#8E0F22', '#5865F2'];
   return {
     id: i,
     tx: `${Math.round(Math.cos(angle) * dist)}px`,
     ty: `${Math.round(Math.sin(angle) * dist)}px`,
-    scar: i % 3 === 0,
-    blurple: i % 3 === 1,
-    size: 4 + (i % 3) * 2,
+    color: palette[i % palette.length],
+    size: 4 + (i % 4) * 2.6,
+    delay: (i % 7) * 12,
   };
 });
+
+/* غبار ذهبي عائم في المسرح */
+const DUST = Array.from({ length: 18 }, (_, i) => ({
+  id: i,
+  left: (i * 37) % 96,
+  bottom: (i * 23) % 70,
+  size: 2 + (i % 3) * 1.8,
+  delay: -(i * 1.35),
+  dur: 9 + (i % 5) * 2.4,
+}));
 
 export const DiscordOpening: React.FC<{ lang: Language }> = ({ lang }) => {
   const ar = lang === 'ar';
@@ -37,9 +49,18 @@ export const DiscordOpening: React.FC<{ lang: Language }> = ({ lang }) => {
   });
   const [cutting, setCutting] = useState(false);
   const [opened, setOpened] = useState(false);
-  const [dragProgress, setDragProgress] = useState(0);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [progress, setProgress] = useState(0); // 0 → 100 (منتصف الشريط)
+  const [flash, setFlash] = useState(false);
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const rigRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const celebrateRef = useRef<(() => void) | null>(null);
   const draggingRef = useRef(false);
+  const movedRef = useRef(false);
+  const progressRef = useRef(0);
+  const busyRef = useRef(false);
 
   useEffect(() => {
     let dead = false;
@@ -59,50 +80,272 @@ export const DiscordOpening: React.FC<{ lang: Language }> = ({ lang }) => {
     };
   }, []);
 
-  const triggerCut = (openLink = true) => {
-    if (cutting || opened) {
+  /* ============ محرّك الكونفيتي (canvas) ============ */
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const stage = stageRef.current;
+    if (!canvas || !stage) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const COLORS = ['#FFFFFF', '#DCE6F7', '#9AA7B8', '#DC2626', '#8E0F22', '#5865F2', '#C3CFE2'];
+    type Shape = 'rect' | 'streamer' | 'circle' | 'foil' | 'star';
+    type P = {
+      x: number; y: number; vx: number; vy: number;
+      size: number; rot: number; vr: number;
+      color: string; life: number; max: number; shape: Shape; drag: number;
+    };
+    const parts: P[] = [];
+    const MAX = reduced ? 140 : 780;
+    let W = 0;
+    let H = 0;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = stage.clientWidth;
+      H = stage.clientHeight;
+      canvas.width = Math.max(1, Math.floor(W * dpr));
+      canvas.height = Math.max(1, Math.floor(H * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(stage);
+
+    const pickShape = (): Shape => {
+      const r = Math.random();
+      return r < 0.4 ? 'rect' : r < 0.6 ? 'streamer' : r < 0.77 ? 'circle' : r < 0.9 ? 'foil' : 'star';
+    };
+    const add = (x: number, y: number, vx: number, vy: number, life = 160) => {
+      if (parts.length >= MAX) parts.shift();
+      parts.push({
+        x, y, vx, vy,
+        size: 5 + Math.random() * 10,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.32,
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        life: 0,
+        max: life + Math.random() * 100,
+        shape: pickShape(),
+        drag: 0.992 + Math.random() * 0.006,
+      });
+    };
+    const burst = (
+      cx: number, cy: number, n: number, power: number, spread = Math.PI * 2, base = -Math.PI / 2
+    ) => {
+      for (let i = 0; i < n; i++) {
+        const a = base + (Math.random() - 0.5) * spread;
+        const sp = power * (0.35 + Math.random() * 0.9);
+        add(cx, cy, Math.cos(a) * sp, Math.sin(a) * sp, 150);
+      }
+    };
+
+    let until = 0;
+    celebrateRef.current = () => {
+      const b = stage.getBoundingClientRect();
+      const r = rigRef.current ? rigRef.current.getBoundingClientRect() : b;
+      const cx = r.left - b.left + r.width * 0.5;
+      const cy = r.top - b.top + r.height * 0.5;
+      burst(cx, cy, reduced ? 70 : 300, 17);
+      burst(cx, cy, reduced ? 20 : 90, 30, Math.PI * 0.55, -Math.PI / 2);
+      burst(r.left - b.left + 14, cy + 10, reduced ? 20 : 110, 13, Math.PI * 0.9, -Math.PI / 2 + 0.75);
+      burst(r.right - b.left - 14, cy + 10, reduced ? 20 : 110, 13, Math.PI * 0.9, -Math.PI / 2 - 0.75);
+      until = performance.now() + (reduced ? 1300 : 4800);
+    };
+
+    const drawOne = (p: P, alpha: number) => {
+      const s = p.size;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'rect') {
+        ctx.fillRect(-s * 0.5, -s * 0.3, s, s * 0.6);
+      } else if (p.shape === 'streamer') {
+        const bend = Math.sin(p.rot * 2) * s * 0.25;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.16, -s * 1.1);
+        ctx.quadraticCurveTo(bend, 0, -s * 0.16, s * 1.1);
+        ctx.lineTo(s * 0.16, s * 1.1);
+        ctx.quadraticCurveTo(bend, 0, s * 0.16, -s * 1.1);
+        ctx.closePath();
+        ctx.fill();
+      } else if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'foil') {
+        const flip = Math.abs(Math.cos(p.rot * 1.4));
+        ctx.globalAlpha = alpha * (0.4 + 0.6 * flip);
+        ctx.fillRect(-s * 0.5, -s * 0.5, s * (0.25 + 0.75 * flip), s);
+      } else {
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+          const px = Math.cos(a) * s * 0.9;
+          const py = Math.sin(a) * s * 0.9;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    let raf = 0;
+    const loop = () => {
+      ctx.clearRect(0, 0, W, H);
+      const now = performance.now();
+      if (now < until && !reduced) {
+        if (Math.random() < 0.75) add(Math.random() * W, -12, (Math.random() - 0.5) * 2, 1.6 + Math.random() * 2.6, 250);
+        if (Math.random() < 0.6) {
+          const left = Math.random() < 0.5;
+          add(
+            left ? Math.random() * W * 0.12 : W - Math.random() * W * 0.12,
+            H + 10,
+            left ? 1.4 + Math.random() * 2.8 : -(1.4 + Math.random() * 2.8),
+            -(7 + Math.random() * 5),
+            200
+          );
+        }
+      }
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.life++;
+        p.vy += 0.17;
+        p.vx *= p.drag;
+        p.vy *= 0.997;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if (p.life > p.max || p.y > H + 50) {
+          parts.splice(i, 1);
+          continue;
+        }
+        const t = p.life / p.max;
+        drawOne(p, t < 0.74 ? 1 : 1 - (t - 0.74) / 0.26);
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      celebrateRef.current = null;
+    };
+  }, []);
+
+  /* ============ منطق القص ============ */
+  const startCut = (openLink = true) => {
+    if (busyRef.current || opened) {
       if (opened && openLink) window.open(DISCORD_URL, '_blank', 'noopener,noreferrer');
       return;
     }
-    setDragProgress(100);
+    busyRef.current = true;
+    setProgress(100);
+    progressRef.current = 100;
+    setFlash(true);
+    celebrateRef.current?.();
     setCutting(true);
+    window.setTimeout(() => setFlash(false), 620);
     window.setTimeout(() => {
       setCutting(false);
       setOpened(true);
-      if (openLink) {
-        window.open(DISCORD_URL, '_blank', 'noopener,noreferrer');
-      }
-    }, 680);
+      if (openLink) window.open(DISCORD_URL, '_blank', 'noopener,noreferrer');
+    }, 900);
   };
 
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (opened || cutting) return;
+  const reset = () => {
+    busyRef.current = false;
+    setOpened(false);
+    setCutting(false);
+    setProgress(0);
+    progressRef.current = 0;
+  };
+
+  const pctFromX = (clientX: number) => {
+    const el = rigRef.current;
+    if (!el) return 0;
+    const r = el.getBoundingClientRect();
+    const edge = r.left + r.width * 0.11;
+    const mid = r.left + r.width * 0.5;
+    return Math.max(0, Math.min(100, ((clientX - edge) / (mid - edge)) * 100));
+  };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (opened || busyRef.current) return;
     draggingRef.current = true;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  };
-
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (!draggingRef.current || opened || cutting || !trackRef.current) return;
-    const rect = trackRef.current.getBoundingClientRect();
-    const raw = ((e.clientX - rect.left) / rect.width) * 100;
-    const pct = Math.max(0, Math.min(100, ar ? 100 - raw : raw));
-    setDragProgress(pct);
-    if (pct >= 62) {
-      draggingRef.current = false;
-      triggerCut(true);
+    movedRef.current = false;
+    setDragging(true);
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      /* تجاهل المتصفحات التي ترفض الالتقاط */
     }
   };
 
-  const onPointerUp = () => {
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current || opened || busyRef.current) return;
+    const p = pctFromX(e.clientX);
+    if (p > 4) movedRef.current = true;
+    progressRef.current = p;
+    setProgress(p);
+    if (p >= 92) {
+      draggingRef.current = false;
+      setDragging(false);
+      startCut(true);
+    }
+  };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
     draggingRef.current = false;
-    if (dragProgress < 25) {
-      // Single click / tap also snips cleanly!
-      triggerCut(true);
-    } else if (!opened && !cutting) {
-      setDragProgress(0);
+    setDragging(false);
+    const p = progressRef.current;
+    if (!movedRef.current) {
+      // نقرة مباشرة = قص فوري
+      startCut(true);
+      return;
+    }
+    if (p >= 68) startCut(true);
+    else if (p > 6) {
+      progressRef.current = 0;
+      setProgress(0);
+    }
+    void e;
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (opened || busyRef.current) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      startCut(true);
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const dir = e.key === 'ArrowRight' ? 8 : -8;
+      const next = Math.max(0, Math.min(100, progressRef.current + dir));
+      progressRef.current = next;
+      setProgress(next);
+      if (next >= 100) startCut(true);
     }
   };
+
+  const bladeLeft = 11 + (progress / 100) * 39; // من 11% إلى 50%
+  const heat = Math.min(1, progress / 100);
+  const nearCut = progress >= 68;
+
+  const bodyStyle = useMemo(
+    () =>
+      ({
+        '--hp': `${bladeLeft}%`,
+        '--heat': heat,
+      }) as React.CSSProperties,
+    [bladeLeft, heat]
+  );
 
   return (
     <div className="relative rounded-[30px] p-[1.5px] bg-gradient-to-br from-white/55 via-[#5865F2]/50 to-crimson/65 shadow-[0_32px_90px_-20px_rgba(0,0,0,0.85)]">
@@ -124,13 +367,12 @@ export const DiscordOpening: React.FC<{ lang: Language }> = ({ lang }) => {
           <img
             src={SERVER_BANNER}
             alt={`${meta.name} banner`}
-            className="w-full h-full object-cover opacity-80 scale-[1.03] transition-transform duration-700"
+            className="w-full h-full object-cover opacity-80 scale-[1.03]"
             loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-wine-950 via-wine-950/45 to-black/30" />
           <div className="absolute inset-0 bg-gradient-to-r from-wine-950/70 via-transparent to-wine-950/70" />
 
-          {/* Grand Opening pill */}
           <div className="absolute top-4 start-4 end-4 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-crimson/55 text-[11px] font-black text-white shadow-[0_0_24px_rgba(220,38,38,0.4)]">
               <span className="w-2 h-2 rounded-full bg-crimson animate-pulse shadow-[0_0_10px_#DC2626]" />
@@ -187,142 +429,225 @@ export const DiscordOpening: React.FC<{ lang: Language }> = ({ lang }) => {
             </div>
           </div>
 
-          {/* ===== INTERACTIVE RIBBON & SCISSOR CEREMONY ===== */}
-          <div className="mt-7 relative rounded-[24px] border border-white/10 bg-gradient-to-b from-white/[0.04] to-black/70 p-5 sm:p-7 overflow-hidden">
-            {/* Spark burst on snip */}
-            {(cutting || opened) && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-30" aria-hidden="true">
-                {SPARKS.map((sp) => (
-                  <span
-                    key={sp.id}
-                    className="scissor-spark"
-                    style={
-                      {
-                        '--tx': sp.tx,
-                        '--ty': sp.ty,
-                        width: sp.size,
-                        height: sp.size,
-                        background: sp.scar ? '#DC2626' : sp.blurple ? '#5865F2' : '#FFFFFF',
-                        boxShadow: `0 0 12px ${sp.scar ? '#DC2626' : sp.blurple ? '#5865F2' : '#FFFFFF'}`,
-                      } as React.CSSProperties
-                    }
-                  />
-                ))}
-              </div>
-            )}
+          {/* ================= مسرح القص ================= */}
+          <div
+            ref={stageRef}
+            className={`oc-stage ${opened ? 'is-open' : ''} ${cutting ? 'is-cutting' : ''}`}
+          >
+            {/* إضاءة المسرح */}
+            <span className="oc-lamp oc-lamp--l" aria-hidden="true" />
+            <span className="oc-lamp oc-lamp--r" aria-hidden="true" />
+            <span className="oc-halo" aria-hidden="true" />
+            <span className="oc-floor" aria-hidden="true" />
+            {DUST.map((d) => (
+              <span
+                key={d.id}
+                className="oc-dust"
+                aria-hidden="true"
+                style={
+                  {
+                    left: `${d.left}%`,
+                    bottom: `${d.bottom}%`,
+                    width: d.size,
+                    height: d.size,
+                    animationDelay: `${d.delay}s`,
+                    animationDuration: `${d.dur}s`,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+
+            {/* مصابيح الإطار العلوي */}
+            <div className="oc-bulbs" aria-hidden="true">
+              {Array.from({ length: 14 }, (_, i) => (
+                <span key={i} style={{ animationDelay: `${(i % 7) * 0.18}s` }} />
+              ))}
+            </div>
+
+            <div className="oc-ray" aria-hidden="true" />
+            <div className="oc-flash" aria-hidden="true" />
+            <canvas ref={canvasRef} className="oc-canvas" aria-hidden="true" />
 
             {!opened ? (
-              <div className="relative z-10 flex flex-col items-center text-center gap-5">
-                <div className="space-y-1">
-                  <p className="text-[10px] font-black tracking-[0.28em] uppercase text-crimson-soft">
-                    {ar ? 'قص الشريط لافتتاح السيرفر' : 'RIBBON CUTTING CEREMONY'}
-                  </p>
-                  <h4 className="text-lg sm:text-2xl font-black text-white">
-                    {ar ? 'امسك المقص وافتح الدسكورد' : 'Grab the Scissors & Open Discord'}
+              <div className="oc-body">
+                <div className="oc-head">
+                  <span className="oc-eyebrow">
+                    <span className="oc-eyebrow-dot" />
+                    {ar ? 'حفل الافتتاح الرسمي' : 'GRAND OPENING CEREMONY'}
+                  </span>
+                  <h4 className="oc-title">
+                    {ar ? 'اقصّ الشريط… وادخل عالم Moscow' : 'Cut the Ribbon. Enter Moscow.'}
                   </h4>
-                  <p className="text-xs text-white/45 font-medium">
-                    {ar ? 'اضغط أو اسحب المقص لقص شريط الافتتاح والدخول مباشرة' : 'Click or drag the scissors to cut the opening ribbon'}
+                  <p className="oc-sub">
+                    {ar
+                      ? 'اسحب المقص إلى منتصف الشريط وأفلته — أو انقر المقص مباشرة للدخول'
+                      : 'Drag the scissors to the middle and release — or tap them to enter'}
                   </p>
                 </div>
 
-                {/* Ribbon Track */}
+                {/* المسرح ثلاثي الأبعاد */}
                 <div
-                  ref={trackRef}
+                  className={`oc-rig ${dragging ? 'is-dragging' : ''}`}
+                  ref={rigRef}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={ar ? 'اسحب المقص لقص شريط الافتتاح' : 'Drag the scissors to cut the ribbon'}
+                  onPointerDown={onPointerDown}
                   onPointerMove={onPointerMove}
                   onPointerUp={onPointerUp}
-                  className="relative w-full max-w-2xl h-20 flex items-center justify-center select-none touch-none"
+                  onPointerCancel={onPointerUp}
+                  onKeyDown={onKeyDown}
+                  style={bodyStyle}
                 >
-                  {/* Left half of ceremonial ribbon */}
-                  <div
-                    className={`ribbon-half ribbon-left ${cutting ? 'is-cut' : ''}`}
-                    style={{
-                      background:
-                        'linear-gradient(180deg, #ef4444 0%, #dc2626 45%, #7f1d1d 100%)',
-                    }}
-                  >
-                    <span className="ribbon-trim" />
-                    <span className="hidden sm:inline text-[10px] font-black tracking-[0.25em] text-white/85 uppercase" dir="ltr">
-                      MOSCOW DISCORD
-                    </span>
+                  <span className="oc-post oc-post--l" aria-hidden="true" />
+                  <span className="oc-post oc-post--r" aria-hidden="true" />
+
+                  <div className="oc-ribbon" aria-hidden="true">
+                    <div className="oc-half oc-half--l">
+                      <span className="oc-tape" />
+                      <span className="oc-tape-shine" />
+                      <span className="oc-emboss">MOSCOW</span>
+                      <span className="oc-clasp" />
+                    </div>
+                    <div className="oc-half oc-half--r">
+                      <span className="oc-tape" />
+                      <span className="oc-tape-shine" />
+                      <span className="oc-emboss">DISCORD</span>
+                      <span className="oc-clasp" />
+                    </div>
                   </div>
 
-                  {/* Right half of ceremonial ribbon */}
-                  <div
-                    className={`ribbon-half ribbon-right ${cutting ? 'is-cut' : ''}`}
-                    style={{
-                      background:
-                        'linear-gradient(180deg, #ef4444 0%, #dc2626 45%, #7f1d1d 100%)',
-                    }}
-                  >
-                    <span className="ribbon-trim" />
-                    <span className="hidden sm:inline text-[10px] font-black tracking-[0.25em] text-white/85 uppercase" dir="ltr">
-                      GRAND OPENING
-                    </span>
-                  </div>
+                  <span className="oc-seam" aria-hidden="true" />
+                  <span className="oc-reflection" aria-hidden="true" />
 
-                  {/* Animated Scissors Handle */}
-                  <button
-                    type="button"
-                    onPointerDown={onPointerDown}
-                    onClick={() => triggerCut(true)}
-                    className={`scissor-btn group relative z-20 flex items-center gap-3 px-6 py-3.5 rounded-2xl border border-white/55 text-wine-950 font-black text-sm sm:text-base shadow-[0_0_40px_rgba(226,232,240,0.45)] transition-transform duration-300 hover:scale-105 active:scale-95 ${
-                      cutting ? 'is-snipping' : ''
-                    }`}
-                    style={{
-                      background: 'linear-gradient(145deg, #FFFFFF 0%, #E2E8F0 55%, #94A3B8 100%)',
-                    }}
-                    aria-label={ar ? 'امسك المقص وافتح الدسكورد' : 'Grab the Scissors & Open Discord'}
-                  >
-                    <span className="scissor-ring" aria-hidden="true" />
-                    {/* Custom animated SVG Scissors */}
-                    <svg className="scissor-svg w-7 h-7 shrink-0 text-wine-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-                      <g className="blade-top">
-                        <circle cx="6" cy="6" r="3" />
-                        <path d="M8.12 8.12L20 19" />
-                      </g>
-                      <g className="blade-bottom">
-                        <circle cx="6" cy="18" r="3" />
-                        <path d="M8.12 15.88L20 5" />
+                  {cutting && (
+                    <div className="oc-sparks" aria-hidden="true">
+                      {SPARKS.map((s) => (
+                        <span
+                          key={s.id}
+                          className="oc-spark"
+                          style={
+                            {
+                              '--tx': s.tx,
+                              '--ty': s.ty,
+                              width: s.size,
+                              height: s.size,
+                              background: s.color,
+                              boxShadow: `0 0 16px ${s.color}`,
+                              animationDelay: `${s.delay}ms`,
+                            } as React.CSSProperties
+                          }
+                        />
+                      ))}
+                      <span className="oc-shock" />
+                      <span className="oc-shock oc-shock--2" />
+                    </div>
+                  )}
+
+                  {/* المقص */}
+                  <div className={`oc-blade ${dragging ? 'is-grab' : ''} ${nearCut ? 'is-hot' : ''}`}>
+                    <span className="oc-blade-aura" aria-hidden="true" />
+                    <svg className="oc-blade-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="ocSteel" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0" stopColor="#ffffff" />
+                          <stop offset="0.38" stopColor="#e4edf9" />
+                          <stop offset="0.72" stopColor="#a9b8cc" />
+                          <stop offset="1" stopColor="#5d6a7c" />
+                        </linearGradient>
+                        <linearGradient id="ocCarbon" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" stopColor="#3d4250" />
+                          <stop offset="0.52" stopColor="#14161c" />
+                          <stop offset="1" stopColor="#04050a" />
+                        </linearGradient>
+                        <filter id="ocDrop" x="-40%" y="-40%" width="180%" height="180%">
+                          <feDropShadow dx="0" dy="3" stdDeviation="2.6" floodColor="#000000" floodOpacity="0.7" />
+                        </filter>
+                      </defs>
+                      <g filter="url(#ocDrop)">
+                        {/* حلقات المقبض: كربون أسود بحد كروم */}
+                        <ellipse cx="16" cy="18.5" rx="8" ry="6.2" transform="rotate(-22 16 18.5)" stroke="url(#ocCarbon)" strokeWidth="5.6" />
+                        <ellipse cx="16" cy="18.5" rx="8" ry="6.2" transform="rotate(-22 16 18.5)" stroke="#94a2b6" strokeWidth="0.9" opacity="0.55" />
+                        <ellipse cx="16" cy="45.5" rx="8" ry="6.2" transform="rotate(22 16 45.5)" stroke="url(#ocCarbon)" strokeWidth="5.6" />
+                        <ellipse cx="16" cy="45.5" rx="8" ry="6.2" transform="rotate(22 16 45.5)" stroke="#94a2b6" strokeWidth="0.9" opacity="0.55" />
+                        {/* أذرع كروم */}
+                        <path d="M22 22.5 L32.5 30" stroke="url(#ocSteel)" strokeWidth="4.4" strokeLinecap="round" />
+                        <path d="M22 41.5 L32.5 34" stroke="url(#ocSteel)" strokeWidth="4.4" strokeLinecap="round" />
+                        {/* النصلان */}
+                        <path d="M32 29.2 L58 14 L59.4 17.2 L33.6 33.2 Z" fill="url(#ocSteel)" />
+                        <path d="M32 34.8 L58 50 L59.4 46.8 L33.6 30.8 Z" fill="url(#ocSteel)" />
+                        {/* ظهر النصل داكن للتضاد */}
+                        <path d="M32 29.2 L58 14 L58.8 15.6 L32.8 30.6 Z" fill="#080a0f" opacity="0.6" />
+                        <path d="M32 34.8 L58 50 L58.8 48.4 L32.8 33.4 Z" fill="#080a0f" opacity="0.6" />
+                        {/* حد القص اللامع */}
+                        <path d="M34 32.1 L58.6 15.6" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" opacity="0.95" />
+                        <path d="M34 31.9 L58.6 48.4" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" opacity="0.95" />
+                        {/* المسمار */}
+                        <circle cx="32.6" cy="32" r="3.2" fill="#DC2626" stroke="#F4F8FF" strokeWidth="1.1" />
+                        <circle cx="31.5" cy="31" r="0.85" fill="#ffffff" opacity="0.95" />
                       </g>
                     </svg>
-                    <span>{ar ? 'امسك المقص وافتح الدسكورد' : 'Grab the Scissors & Open Discord'}</span>
-                  </button>
+                    <span className="oc-blade-hint" aria-hidden="true">
+                      {ar ? 'امسك' : 'GRAB'}
+                    </span>
+                  </div>
+
+                  <span className="oc-meter" aria-hidden="true">
+                    <span className="oc-meter-fill" />
+                  </span>
                 </div>
+
+                <p className={`oc-hint ${dragging ? 'is-drag' : ''} ${nearCut ? 'is-near' : ''}`}>
+                  {nearCut
+                    ? ar
+                      ? 'أفلت الآن — الشريط على وشك الانفتاح ✂️'
+                      : 'Release now — almost there ✂️'
+                    : dragging
+                    ? ar
+                      ? 'كمّل… قرّب المقص للمنتصف ✂️'
+                      : 'Keep going… reach the middle ✂️'
+                    : ar
+                    ? 'اسحب المقص بيدك — أو انقر عليه ✂️'
+                    : 'Drag the scissors — or just tap them ✂️'}
+                </p>
               </div>
             ) : (
-              /* Unlocked VIP Discord Entry after cutting ribbon */
-              <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4 animate-fade-in-up">
-                <div className="flex items-center gap-3.5 text-center sm:text-start">
-                  <div className="w-12 h-12 rounded-2xl bg-[#5865F2]/20 border border-[#5865F2]/60 flex items-center justify-center text-[#99aaff] shadow-[0_0_24px_rgba(88,101,242,0.45)] shrink-0">
-                    <DiscordIcon className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <p className="text-sm sm:text-base font-black text-white">
-                      {ar ? 'تم قص الشريط بنجاح — أهلاً بك في سيرفر Moscow!' : 'Ribbon Cut — Welcome to Moscow Community!'}
-                    </p>
-                    <p className="text-xs text-white/50 font-bold mt-0.5" dir="ltr">
-                      discord.gg/moscoww
-                    </p>
-                  </div>
+              <div className="oc-unlocked">
+                <div className="oc-seal" aria-hidden="true">
+                  <span className="oc-seal-rays" />
+                  <span className="oc-seal-ring" />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
                 </div>
-                <div className="flex items-center gap-2.5 w-full sm:w-auto">
+                <div className="oc-unlocked-copy">
+                  <p className="oc-unlocked-eyebrow" dir="ltr">
+                    RIBBON CUT · ACCESS GRANTED
+                  </p>
+                  <h4 className="oc-unlocked-title">
+                    {ar ? 'تم قصّ الشريط بنجاح — أهلاً بك في Moscow!' : 'Ribbon Cut — Welcome to Moscow!'}
+                  </h4>
+                  <p className="oc-unlocked-sub" dir="ltr">
+                    discord.gg/moscoww
+                  </p>
+                </div>
+                <div className="oc-unlocked-actions">
                   <a
                     href={DISCORD_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-arena flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-[#5865F2] hover:bg-[#4752C4] text-white font-black text-sm shadow-[0_12px_30px_-8px_rgba(88,101,242,0.75)]"
+                    className="oc-join"
                   >
                     <DiscordIcon className="w-5 h-5" />
-                    {ar ? 'دخول السيرفر الآن' : 'Join Discord Now'}
+                    <span>{ar ? 'دخول السيرفر الآن' : 'Join Discord Now'}</span>
+                    <span className="oc-join-shine" aria-hidden="true" />
                   </a>
                   <button
                     type="button"
-                    onClick={() => {
-                      setOpened(false);
-                      setDragProgress(0);
-                    }}
-                    title={ar ? 'إعادة قص الشريط' : 'Replay ceremony'}
-                    className="w-11 h-11 rounded-2xl bg-white/[0.06] border border-white/10 text-white/60 hover:text-white flex items-center justify-center transition-colors"
+                    onClick={reset}
+                    title={ar ? 'إعادة الاحتفال' : 'Replay ceremony'}
+                    className="oc-replay"
+                    aria-label={ar ? 'إعادة الاحتفال' : 'Replay ceremony'}
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -331,6 +656,8 @@ export const DiscordOpening: React.FC<{ lang: Language }> = ({ lang }) => {
                 </div>
               </div>
             )}
+
+            {flash && <span className="oc-bang" aria-hidden="true" />}
           </div>
         </div>
       </div>

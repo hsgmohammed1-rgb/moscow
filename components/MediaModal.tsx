@@ -79,7 +79,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({ target, onClose, channel
 
   if (!target) return null;
 
-  const kickUrl = `https://kick.com/${channelSlug}${target.kind === 'clip' ? `?clip=${target.id}` : `/videos/${target.slug || target.id}`}`;
+  const kickUrl = `https://kick.com/${channelSlug}${target.kind === 'clip' ? `?clip=${target.id}` : `/videos/${target.id || target.slug}`}`;
   const L = (ar: string, en: string) => (lang === 'ar' ? ar : en);
 
   return (
