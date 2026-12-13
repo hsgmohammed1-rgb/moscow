@@ -1,34 +1,31 @@
 // Live social counters for Moscow — updated every 5 minutes:
-//   1) /api/social (Edge/Vite proxy) — وعند غيابه (GitHub Pages) ينتقل للمباشر
-//   2) Direct browser read for open endpoints (fxtwitter / Kick via kickFetch)
-//   3) Cached browser values — only real verified counts are shown (no invented fallbacks)
+//   1) /api/social (Edge/Vite proxy)
+//   2) Direct browser read for open endpoints (fxtwitter / Discord / Kick via /api/kick)
+//   3) Cached browser values — only real verified counts are shown
 
-import { kickFetch } from './kickApi';
-
-export type CountPlatform = 'kick' | 'tiktok' | 'twitter';
+export type CountPlatform = 'kick' | 'tiktok' | 'twitter' | 'discord';
 
 export interface SocialMediaStats {
   kick?: number;
   tiktok?: number;
   twitter?: number;
+  discord?: number;
 }
 
 export const HANDLES: Record<CountPlatform, string> = {
   kick: 'moscow',
   tiktok: 'cmosccow',
   twitter: 'Moscw0',
+  discord: 'moscoww',
 };
 
-/**
- * Verified baseline counts from live Kick & X endpoints for Moscow.
- * TikTok & WhatsApp have no open public counter here so they remain undefined unless fetched live.
- */
 export const FALLBACK: SocialMediaStats = {
   kick: 26327,
-  twitter: 10407,
+  twitter: 10461,
+  discord: 39,
 };
 
-const CACHE_KEY = 'moscow_social_cache_v1';
+const CACHE_KEY = 'moscow_social_cache_v2';
 export const SOCIAL_TTL_MS = 5 * 60 * 1000;
 
 async function fetchJson(url: string, timeoutMs = 9000): Promise<any> {
@@ -63,8 +60,12 @@ async function readPlatform(p: CountPlatform): Promise<number | null> {
       const d = await fetchJson(`https://api.fxtwitter.com/${HANDLES.twitter}`);
       return num(d?.user?.followers);
     }
+    if (p === 'discord') {
+      const d = await fetchJson(`https://discord.com/api/v9/invites/${HANDLES.discord}?with_counts=true`);
+      return num(d?.approximate_member_count);
+    }
     if (p === 'kick') {
-      const d = await kickFetch(`https://kick.com/api/v2/channels/${HANDLES.kick}`);
+      const d = await fetchJson(`/api/kick?endpoint=${encodeURIComponent(`https://kick.com/api/v2/channels/${HANDLES.kick}`)}`);
       const c = d?.channel || d;
       return num(c?.followers_count);
     }
@@ -85,7 +86,7 @@ function cachedStats(): SocialMediaStats {
 
 export async function getAllSocialMediaStats(): Promise<SocialMediaStats> {
   const previous = cachedStats();
-  const platforms: CountPlatform[] = ['kick', 'tiktok', 'twitter'];
+  const platforms: CountPlatform[] = ['kick', 'tiktok', 'twitter', 'discord'];
   const results = await Promise.all(platforms.map(readPlatform));
   const stats: SocialMediaStats = {};
   platforms.forEach((p, i) => {

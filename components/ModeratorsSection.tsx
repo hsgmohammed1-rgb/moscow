@@ -2,39 +2,111 @@ import React, { useEffect, useState } from 'react';
 import type { Language } from '../types';
 
 // ============================================================
-//  MODERATORS — قسم المشرفين
-//  الطبقات: بروكسي /api/kick → مباشر (FixTweet) → fallback ثابت
-//  الكاش: localStorage 30 دقيقة + تحديث صامت كل 10 دقائق
-//  xAREEJ1 بلا حساب X — يظهر بديسكورد فقط
+//  MODERATORS — المشرفون (تحديث حي من /api/mods كل مرة)
+//  ixravii: المشرفة الرئيسية في القمة بتاج
+//  كل مشرف مصمم بلوحة ألوان متناسقة مع صورته وبانره مع الحفاظ على الطابع الداكن
 // ============================================================
 
-interface RosterEntry {
-  kick: string;
-  x?: string;
-  discordId?: string;
-  /** صورة/بانر/نبذة ثابتة يختارها المشرف بنفسه — تتقدم على بيانات X */
-  avatar?: string;
-  banner?: string;
-  bio?: string;
+interface ModTheme {
+  accent: string;
+  accentSoft: string;
+  glow: string;
+  ring: string;
 }
 
-const ROSTER: RosterEntry[] = [
-  { kick: 'A7MEDO', x: '_A7MEDO_' },
-  { kick: 'JustN2sr', x: 'JustN2sr' },
-  { kick: 'M0ATAZ', x: 'S7_Moataz' },
-  { kick: 'itsN2sser', x: 'itsN2sser' },
-  { kick: 'MISK_RY', x: 'MISK_RY' },
-  { kick: 'Ahhud', x: '1ahhud' },
-  { kick: 'shatha_20', x: 'qirz2i' },
-  { kick: 'xAREEJ1', discordId: '709645074421514251', avatar: 'mods/xareej1-avatar.webp', banner: 'mods/xareej1-banner.webp', bio: 'Not every chapter needs an explanation.' },
+interface RosterEntry {
+  x: string;
+  isHead?: boolean;
+  fallbackName: string;
+  fallbackBio: string;
+  fallbackAvatar: string;
+  fallbackBanner?: string;
+  fallbackFollowers?: number | null;
+  theme: ModTheme;
+}
+
+const HEAD_MOD: RosterEntry = {
+  x: 'ixravii',
+  isHead: true,
+  fallbackName: '𝑅𝑒𝑒𝑚',
+  fallbackBio: '',
+  fallbackAvatar: 'https://pbs.twimg.com/profile_images/2128632360467828736/JU-y1WjX_400x400.jpg',
+  fallbackBanner: 'https://pbs.twimg.com/profile_banners/1850273419851702272/1796069331/1500x500',
+  theme: {
+    accent: '#38BDF8',
+    accentSoft: '#BAE6FD',
+    glow: '56, 189, 248',
+    ring: 'conic-gradient(from 180deg, #FFFFFF, #38BDF8, #E2E8F0, #0284C7, #FFFFFF)',
+  },
+};
+
+const REGULAR_MODS: RosterEntry[] = [
+  {
+    x: 'shp7_r',
+    fallbackName: 'ᴸᵛᴸ¹ ahad_r',
+    fallbackBio: '555',
+    fallbackAvatar: 'https://pbs.twimg.com/profile_images/2092251531265359872/0i2Xsa8L_400x400.jpg',
+    fallbackBanner: 'https://pbs.twimg.com/profile_banners/1808112571452444672/1796200590/1500x500',
+    theme: {
+      accent: '#F59E0B',
+      accentSoft: '#FDE68A',
+      glow: '245, 158, 11',
+      ring: 'conic-gradient(from 180deg, #FDE68A, #DC2626, #F59E0B, #78350F, #FDE68A)',
+    },
+  },
+  {
+    x: '16leen0',
+    fallbackName: 'Leen',
+    fallbackBio: 'mars',
+    fallbackAvatar: 'https://pbs.twimg.com/profile_images/2086187124324225024/QImzSdFd_400x400.jpg',
+    fallbackBanner: 'https://pbs.twimg.com/profile_banners/1322978324935823360/1645112289/1500x500',
+    fallbackFollowers: 92,
+    theme: {
+      accent: '#E2E8F0',
+      accentSoft: '#FFFFFF',
+      glow: '226, 232, 240',
+      ring: 'conic-gradient(from 180deg, #FFFFFF, #475569, #CBD5E1, #1E293B, #FFFFFF)',
+    },
+  },
+  {
+    x: 'i5joud',
+    fallbackName: 'JOUD',
+    fallbackBio: '#Scrap | ✮⋆˙ @vNorahx9 #LVL1 | #HIL · RIYADH',
+    fallbackAvatar: 'https://pbs.twimg.com/profile_images/2128326195540271104/En4drlh6_400x400.jpg',
+    fallbackBanner: 'https://pbs.twimg.com/profile_banners/1810736615985455104/1796267492/1500x500',
+    fallbackFollowers: 402,
+    theme: {
+      accent: '#EAB308',
+      accentSoft: '#FEF08A',
+      glow: '234, 179, 8',
+      ring: 'conic-gradient(from 180deg, #FEF08A, #DC2626, #CA8A04, #7F1D1D, #FEF08A)',
+    },
+  },
+  {
+    x: '305_rayan1',
+    fallbackName: 'Rayan',
+    fallbackBio: '',
+    fallbackAvatar: 'https://pbs.twimg.com/profile_images/1742570970060148736/PY2l9TO7_400x400.jpg',
+    theme: {
+      accent: '#94A3B8',
+      accentSoft: '#F1F5F9',
+      glow: '148, 163, 184',
+      ring: 'conic-gradient(from 180deg, #F1F5F9, #334155, #94A3B8, #0F172A, #F1F5F9)',
+    },
+  },
+  {
+    x: 'ialllk',
+    fallbackName: 'َ',
+    fallbackBio: 'Al Rayyan, Qatar',
+    fallbackAvatar: 'https://pbs.twimg.com/profile_images/2115911414476849152/vg2E_4Hv_400x400.jpg',
+    theme: {
+      accent: '#0EA5E9',
+      accentSoft: '#BAE6FD',
+      glow: '14, 165, 233',
+      ring: 'conic-gradient(from 180deg, #FFFFFF, #0EA5E9, #BAE6FD, #0369A1, #FFFFFF)',
+    },
+  },
 ];
-
-const DISCORD_INVITE = 'https://discord.gg/tmfx';
-
-/** رابط المراسلة المباشرة — يفتح محادثة خاصة مع العضو بدل دخول السيرفر */
-const discordDm = (id?: string) => (id ? `https://discord.com/users/${id}` : DISCORD_INVITE);
-
-const uid = (m: RosterEntry) => (m.x || `discord:${m.discordId}`).toLowerCase();
 
 interface ModProfile {
   name: string;
@@ -43,77 +115,19 @@ interface ModProfile {
   banner: string;
   bio: string;
   followers: number | null;
-  tweets: number | null;
   live: boolean;
 }
 
-const CACHE_KEY = 'xlxwi_mods_cache_v1';
-const CACHE_TTL_MS = 30 * 60 * 1000;
-const REFRESH_MS = 10 * 60 * 1000;
-
-/**
- * يضبط مقاس صورة البانر من CDN — المقاسات المتاحة فقط، غير ذلك 404.
- */
-const BANNER_SIZES = ['1500x500', '600x200', '300x100'] as const;
-
-const stripBannerSize = (url: string): string => url.split('?')[0].replace(/\/$/, '').replace(/\/(1500x500|600x200|300x100|normal)$/, '');
-
-const bannerAt = (url: string, size: typeof BANNER_SIZES[number]): string => (url ? `${stripBannerSize(url)}/${size}` : '');
+const CACHE_KEY = 'moscow_mods_live_v1';
+const CACHE_TTL_MS = 3 * 60 * 1000;
+const REFRESH_MS = 3 * 60 * 1000;
 
 const compact = (n: number | null | undefined) => {
-  if (n == null || !Number.isFinite(n)) return '---';
+  if (n == null || !Number.isFinite(n)) return null;
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
   return `${n}`;
 };
-
-async function fetchJson(url: string, timeoutMs = 10000): Promise<any> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { signal: controller.signal });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-// الطبقة 1: بروكسي الموقع (بلا مشاكل CORS) → الطبقة 2: مباشر → الطبقة 3: بلا بيانات
-async function fetchMod(handle: string): Promise<ModProfile | null> {
-  const target = `https://api.fxtwitter.com/${handle}`;
-  let user: any = null;
-  try {
-    const via = await fetchJson('/api/kick?endpoint=' + encodeURIComponent(target));
-    user = via?.user || null;
-  } catch {
-    /* fall through */
-  }
-  if (!user) {
-    try {
-      const direct = await fetchJson(target);
-      user = direct?.user || null;
-    } catch {
-      /* fall through */
-    }
-  }
-  if (!user) return null;
-
-  const avatarRaw: string = user.avatar_url || '';
-  const bannerRaw: string = user.banner_url || '';
-
-  return {
-    name: user.name || handle,
-    handle: user.screen_name || handle,
-    // الصورة تُعرض بحجم 56px — 200x200 أكثر من كافٍ
-    avatar: avatarRaw ? avatarRaw.replace('_normal.', '_200x200.') : '',
-    banner: bannerAt(bannerRaw, '600x200'),
-    bio: user.description || '',
-    followers: typeof user.followers === 'number' ? user.followers : null,
-    tweets: typeof user.tweets === 'number' ? user.tweets : null,
-    live: true,
-  };
-}
 
 function readCache(): { at: number; data: Record<string, ModProfile> } | null {
   try {
@@ -127,22 +141,15 @@ function readCache(): { at: number; data: Record<string, ModProfile> } | null {
   }
 }
 
-// ---------- Icons ----------
 const XIconSmall: React.FC<{ className?: string }> = ({ className }) => (
   <svg className={className || 'w-3.5 h-3.5'} viewBox="0 0 24 24" fill="currentColor">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
 );
 
-const DiscordIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className || 'w-3.5 h-3.5'} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M20.317 4.369a19.79 19.79 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.6 12.6 0 00-.617-1.25.077.077 0 00-.079-.037A19.74 19.74 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.056 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.1 13.1 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 01.078-.01c3.927 1.793 8.18 1.793 12.061 0a.074.074 0 01.079.009c.12.099.245.198.372.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.891.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 00-.031-.029zM8.02 15.331c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-  </svg>
-);
-
-const MessageIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className || 'w-3.5 h-3.5'} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h8M8 14h5m-8 4.5V6a2 2 0 012-2h12a2 2 0 012 2v9a2 2 0 01-2 2h-7l-4 3.5v-3.5H7z" />
+const CrownSvg: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M3 7.5l4.2 3.4L12 4.4l4.8 6.5L21 7.5l-1.7 10.2H4.7L3 7.5zm1.9 11.9h14.2v1.7H4.9v-1.7z" />
   </svg>
 );
 
@@ -152,240 +159,314 @@ const ShieldIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-// ---------- Section ----------
 const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
   const [profiles, setProfiles] = useState<Record<string, ModProfile>>(() => readCache()?.data || {});
-  const [loading, setLoading] = useState(true);
-  /* الديسكتوب: الصور والبانرات تُجلب فوراً وبأولوية عالية (شاشة كبيرة وموارد أوفر).
-     الجوال: يبقى lazy كما هو — أولوية الفتح الأول فوق كل شيء. */
-  const eager = typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
-
-  const t = {
-    mod: lang === 'ar' ? 'مشرف' : 'MOD',
-    followers: lang === 'ar' ? 'متابع' : 'Followers',
-    posts: lang === 'ar' ? 'منشور' : 'Posts',
-    follow: lang === 'ar' ? 'تابع' : 'Follow',
-    discordOnly: lang === 'ar' ? 'ديسكورد فقط' : 'DISCORD ONLY',
-    dm: lang === 'ar' ? 'مراسلة' : 'MESSAGE',
-    house: lang === 'ar' ? 'بيت كلان ليفل ون' : 'Clan Level One HQ',
-  };
+  const [syncing, setSyncing] = useState(true);
+  const ar = lang === 'ar';
 
   useEffect(() => {
     let cancelled = false;
-    const withX = ROSTER.filter((m) => m.x);
-
-    const load = async (useCacheFirst = true) => {
+    const load = async (preferCache = true) => {
       const cached = readCache();
-      const fresh = cached && Date.now() - cached.at < CACHE_TTL_MS;
-      if (useCacheFirst && fresh) {
+      if (preferCache && cached && Date.now() - cached.at < CACHE_TTL_MS) {
         setProfiles(cached.data);
-        setLoading(false);
+        setSyncing(false);
         return;
       }
-      for (let i = 0; i < withX.length; i += 3) {
-        const batch = await Promise.all(
-          withX.slice(i, i + 3).map(async (m) => {
-            try {
-              const p = await fetchMod(m.x!);
-              return { id: uid(m), p };
-            } catch {
-              return { id: uid(m), p: null };
-            }
-          }),
-        );
-        if (cancelled) return;
-        const next: Record<string, ModProfile> = {};
-        batch.forEach(({ id, p }) => {
-          if (p) next[id] = p;
-        });
-        if (Object.keys(next).length > 0) {
+      try {
+        setSyncing(true);
+        const res = await fetch('/api/mods');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const incoming = (json?.users || {}) as Record<string, ModProfile>;
+        if (!cancelled && Object.keys(incoming).length > 0) {
           setProfiles((prev) => {
-            const merged = { ...prev, ...next };
+            const merged = { ...prev, ...incoming };
             try {
               localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: merged }));
             } catch {}
             return merged;
           });
         }
+      } catch {
+        /* keep fallback/cached profiles */
+      } finally {
+        if (!cancelled) setSyncing(false);
       }
-      if (!cancelled) setLoading(false);
     };
 
     load(true);
-    // تحديث صامت كل 10 دقائق، ويتوقف والتبويب مخفي
     let timer: ReturnType<typeof setInterval> | null = null;
-    const startRefresh = () => { if (!timer) timer = setInterval(() => load(false), REFRESH_MS); };
-    const stopRefresh = () => { if (timer) { clearInterval(timer); timer = null; } };
-    const onVis = () => (document.visibilityState === 'visible' ? startRefresh() : stopRefresh());
-    startRefresh();
+    const start = () => {
+      if (!timer) timer = setInterval(() => load(false), REFRESH_MS);
+    };
+    const stop = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+    const onVis = () => (document.visibilityState === 'visible' ? load(false) : stop());
+    start();
     document.addEventListener('visibilitychange', onVis);
     return () => {
       cancelled = true;
-      stopRefresh();
+      stop();
       document.removeEventListener('visibilitychange', onVis);
     };
   }, []);
 
-  // Fallback ذكي: اسم كيك الثابت إن غابت بيانات X، والثابت المختار يدوياً يتقدم على الكل
-  const get = (m: RosterEntry): ModProfile => {
-    const p = profiles[uid(m)];
+  const resolve = (entry: RosterEntry): ModProfile => {
+    const live = profiles[entry.x.toLowerCase()];
     return {
-      name: p?.name || m.kick,
-      handle: p?.handle || m.x || m.kick,
-      avatar: m.avatar || p?.avatar || '',
-      banner: m.banner || p?.banner || '',
-      bio: m.bio || p?.bio || '',
-      followers: p?.followers ?? null,
-      tweets: p?.tweets ?? null,
-      live: p?.live || false,
+      name: live?.name || entry.fallbackName,
+      handle: live?.handle || entry.x,
+      avatar: live?.avatar || entry.fallbackAvatar,
+      banner: live?.banner || entry.fallbackBanner || '',
+      bio: live?.bio || entry.fallbackBio || '',
+      followers: live?.followers ?? entry.fallbackFollowers ?? null,
+      live: !!live,
     };
   };
 
+  const head = resolve(HEAD_MOD);
+  const followerText = compact(head.followers);
+
   return (
-    <div className="w-full">
-      {/* شريط المزامنة العلوي */}
-      <div
-        className={`h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06] mb-4 md:mb-6 transition-opacity duration-700 ${loading ? 'opacity-100' : 'opacity-0'}`}
-      >
+    <div className="w-full space-y-6 md:space-y-8">
+      {/* Live sync indicator */}
+      <div className={`h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06] transition-opacity duration-700 ${syncing ? 'opacity-100' : 'opacity-0'}`}>
         <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-gold to-transparent animate-pulse" />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-        {ROSTER.map((m, i) => {
-          const p = get(m);
-          const isDiscordOnly = !m.x;
+      {/* ===== HEAD MODERATOR SPOTLIGHT (with Crown) ===== */}
+      <div className="relative max-w-2xl mx-auto">
+        <div
+          className="absolute -inset-2 rounded-[32px] blur-2xl opacity-35 pointer-events-none"
+          style={{ background: `radial-gradient(ellipse at center, rgba(${HEAD_MOD.theme.glow}, 0.4), transparent 70%)` }}
+        />
+        <div
+          className="group relative overflow-hidden rounded-[28px] p-[1.5px] transition-all duration-300 hover:-translate-y-1"
+          style={{
+            background: `linear-gradient(135deg, ${HEAD_MOD.theme.accentSoft}, ${HEAD_MOD.theme.accent} 45%, rgba(220,38,38,0.65))`,
+            boxShadow: `0 24px 70px -20px rgba(${HEAD_MOD.theme.glow}, 0.45)`,
+          }}
+        >
+          <div className="card-sheen relative rounded-[26.5px] bg-wine-950 overflow-hidden">
+            {/* Banner */}
+            <div className="relative h-28 sm:h-36 overflow-hidden bg-wine-900">
+              {head.banner && (
+                <img
+                  src={head.banner}
+                  alt=""
+                  className="w-full h-full object-cover opacity-70 group-hover:opacity-95 group-hover:scale-105 transition-all duration-700"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-wine-950 via-wine-950/45 to-transparent" />
+
+              {/* Head Mod Crown Pill */}
+              <span
+                className="absolute top-3 start-3 inline-flex items-center gap-1.5 text-[10px] font-black tracking-[0.18em] px-3 py-1.5 rounded-full text-wine-950 uppercase shadow-lg"
+                style={{ background: `linear-gradient(135deg, #FFFFFF, ${HEAD_MOD.theme.accent})` }}
+              >
+                <CrownSvg className="w-3.5 h-3.5 text-wine-950" />
+                {ar ? 'المشرفة الرئيسية' : 'HEAD MODERATOR'}
+              </span>
+
+              <a
+                href={`https://x.com/${HEAD_MOD.x}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`@${HEAD_MOD.x}`}
+                className="absolute top-3 end-3 inline-flex items-center justify-center w-9 h-9 rounded-full bg-black/65 backdrop-blur border border-white/20 text-white hover:bg-white hover:text-black transition-all"
+              >
+                <XIconSmall className="w-4 h-4" />
+              </a>
+            </div>
+
+            {/* Identity */}
+            <div className="relative px-5 sm:px-7 pb-6 -mt-10 sm:-mt-12">
+              <div className="flex flex-col sm:flex-row sm:items-end gap-4">
+                <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0">
+                  {/* Floating Crown above avatar */}
+                  <span className="absolute -top-5 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_0_12px_rgba(255,255,255,0.85)] animate-float-soft">
+                    <CrownSvg className="w-7 h-7 text-amber-300" />
+                  </span>
+                  <span className="absolute inset-0 block rounded-full p-[2.5px]" style={{ background: HEAD_MOD.theme.ring }}>
+                    <img
+                      src={head.avatar}
+                      alt={head.name}
+                      className="w-full h-full rounded-full object-cover bg-wine-950"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = HEAD_MOD.fallbackAvatar;
+                      }}
+                    />
+                  </span>
+                  <span
+                    className="absolute bottom-0.5 end-0.5 w-4 h-4 rounded-full border-2 border-wine-950"
+                    style={{ background: HEAD_MOD.theme.accent, boxShadow: `0 0 12px ${HEAD_MOD.theme.accent}` }}
+                  />
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="text-xl sm:text-2xl font-black text-white truncate" dir="auto">
+                        {head.name}
+                      </h3>
+                      <p className="text-xs font-bold mt-0.5" style={{ color: HEAD_MOD.theme.accentSoft }} dir="ltr">
+                        @{head.handle}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      {followerText && (
+                        <span className="text-xs font-black text-white/75 px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/10" dir="ltr">
+                          {followerText} <span className="text-white/40 font-bold">{ar ? 'متابع' : 'Followers'}</span>
+                        </span>
+                      )}
+                      <a
+                        href={`https://x.com/${HEAD_MOD.x}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-white text-black text-xs font-black hover:brightness-90 active:scale-95 transition-all"
+                      >
+                        <XIconSmall className="w-3.5 h-3.5" />
+                        {ar ? 'متابعة' : 'Follow'}
+                      </a>
+                    </div>
+                  </div>
+
+                  {head.bio && (
+                    <p className="text-xs sm:text-sm text-white/60 font-medium leading-relaxed mt-3" dir="auto">
+                      {head.bio}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ===== REGULAR MODERATORS GRID (5 cards) ===== */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
+        {REGULAR_MODS.map((m, i) => {
+          const p = resolve(m);
+          const fText = compact(p.followers);
           return (
             <div
-              key={uid(m)}
-              className="group relative overflow-hidden rounded-[22px] border border-gold/15 bg-wine-900/85 transition-all hover:border-gold/50 hover:-translate-y-1 hover:shadow-[0_24px_60px_-16px_rgba(227,179,65,0.35)] duration-300 opacity-0 animate-fade-in-up"
-              style={{ animationDelay: `${Math.min(i * 70, 490)}ms` }}
+              key={m.x}
+              className="group relative overflow-hidden rounded-[22px] bg-wine-900/90 border transition-all duration-300 hover:-translate-y-1.5 opacity-0 animate-fade-in-up"
+              style={{
+                borderColor: `rgba(${m.theme.glow}, 0.25)`,
+                boxShadow: `0 18px 40px -22px rgba(${m.theme.glow}, 0.35)`,
+                animationDelay: `${Math.min(i * 70, 350)}ms`,
+              }}
             >
-              {/* بانر */}
-              <div className="relative h-20 sm:h-24 overflow-hidden bg-gradient-to-l from-wine-600/70 via-wine-900 to-wine-950">
-                {p.banner && (
+              {/* Top tailored accent glow */}
+              <div
+                className="absolute inset-0 pointer-events-none opacity-65 group-hover:opacity-100 transition-opacity duration-500"
+                style={{ background: `radial-gradient(120% 70% at 50% 0%, rgba(${m.theme.glow}, 0.14), transparent 70%)` }}
+              />
+
+              {/* Banner */}
+              <div className="relative h-20 overflow-hidden bg-wine-950">
+                {p.banner ? (
                   <img
                     src={p.banner}
                     alt=""
-                    loading={eager ? 'eager' : 'lazy'}
-                    fetchPriority={eager ? 'high' : 'auto'}
-                    decoding="async"
-                    width={600}
-                    height={200}
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      const base = stripBannerSize(p.banner);
-                      if (!img.src.endsWith(base)) img.src = base;
+                    loading="lazy"
+                    className="w-full h-full object-cover opacity-65 group-hover:opacity-95 group-hover:scale-105 transition-all duration-700"
+                  />
+                ) : (
+                  <div
+                    className="w-full h-full opacity-55"
+                    style={{
+                      background: `linear-gradient(135deg, rgba(${m.theme.glow}, 0.32), rgba(5,5,7,0.95) 75%)`,
                     }}
-                    className="w-full h-full object-cover opacity-60 group-hover:opacity-95 group-hover:scale-105 transition-all duration-700"
                   />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-wine-950 via-wine-950/35 to-transparent" />
-                <span className="absolute top-2 start-2 inline-flex items-center gap-1 text-[8px] font-black tracking-[0.16em] px-2 py-[3px] rounded-lg bg-black/55 backdrop-blur border border-gold/40 text-gold-light uppercase">
-                  <ShieldIcon className="w-3 h-3" />
-                  {t.mod}
+                <div className="absolute inset-0 bg-gradient-to-t from-wine-900 via-wine-900/40 to-transparent" />
+                <span
+                  className="absolute top-2 start-2 inline-flex items-center gap-1 text-[8px] font-black tracking-[0.16em] px-2 py-[3px] rounded-lg bg-black/60 backdrop-blur border uppercase"
+                  style={{ borderColor: `rgba(${m.theme.glow}, 0.45)`, color: m.theme.accentSoft }}
+                >
+                  <ShieldIcon className="w-2.5 h-2.5" />
+                  {ar ? 'مشرف' : 'MOD'}
                 </span>
-                {m.x ? (
+                <a
+                  href={`https://x.com/${m.x}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`@${m.x}`}
+                  className="absolute top-2 end-2 inline-flex items-center justify-center w-7 h-7 rounded-full bg-black/60 backdrop-blur border border-white/20 text-white/80 hover:bg-white hover:text-black transition-all"
+                >
+                  <XIconSmall className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              {/* Identity */}
+              <div className="relative px-4 pb-4 -mt-7 flex flex-col">
+                <div className="flex items-end gap-3">
+                  <div className="relative w-14 h-14 shrink-0">
+                    <span className="absolute inset-0 block rounded-full p-[2px]" style={{ background: m.theme.ring }}>
+                      <img
+                        src={p.avatar}
+                        alt={p.name}
+                        loading="lazy"
+                        className="w-full h-full rounded-full object-cover bg-wine-950"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = m.fallbackAvatar;
+                        }}
+                      />
+                    </span>
+                    <span
+                      className="absolute bottom-0 end-0 w-3.5 h-3.5 rounded-full border-2 border-wine-900"
+                      style={{ background: m.theme.accent, boxShadow: `0 0 10px ${m.theme.accent}` }}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 pb-0.5">
+                    <p className="text-[15px] font-black text-white truncate" dir="auto">
+                      {p.name}
+                    </p>
+                    <p className="text-[11px] font-bold truncate" style={{ color: m.theme.accentSoft }} dir="ltr">
+                      @{p.handle}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-[11.5px] text-white/55 font-medium leading-relaxed mt-2.5 line-clamp-2 min-h-[34px]" dir="auto">
+                  {p.bio || (ar ? 'طاقم إشراف Moscow' : 'Moscow Mod Team')}
+                </p>
+
+                <div className="flex items-center gap-2 mt-3 pt-2 border-t border-white/[0.06]">
+                  {fText ? (
+                    <span className="text-[11px] font-black text-white/75" dir="ltr">
+                      {fText} <span className="font-bold text-white/35">{ar ? 'متابع' : 'Followers'}</span>
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-bold text-white/35 uppercase tracking-wider" dir="ltr">
+                      X PROFILE
+                    </span>
+                  )}
                   <a
                     href={`https://x.com/${m.x}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title={`X — @${m.x}`}
-                    className="absolute top-2 end-2 inline-flex items-center justify-center w-7 h-7 rounded-full bg-black/55 backdrop-blur border border-gold/25 text-white/70 hover:bg-gold hover:text-wine-950 transition-all"
+                    className="ms-auto inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-white text-black text-[11px] font-black hover:brightness-90 active:scale-95 transition-all"
                   >
-                    <XIconSmall className="w-3.5 h-3.5" />
+                    <XIconSmall className="w-3 h-3" />
+                    {ar ? 'تابع' : 'Follow'}
                   </a>
-                ) : (
-                  <a
-                    href={discordDm(m.discordId)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={lang === 'ar' ? 'مراسلة على ديسكورد' : 'Direct message on Discord'}
-                    className="absolute top-2 end-2 inline-flex items-center justify-center w-7 h-7 rounded-full bg-black/55 backdrop-blur border border-gold/25 text-white/70 hover:bg-gold hover:text-wine-950 transition-all"
-                  >
-                    <DiscordIcon className="w-3.5 h-3.5" />
-                  </a>
-                )}
-              </div>
-
-              {/* الهوية */}
-              <div className="relative px-4 pb-4 -mt-7">
-                <div className="flex items-end gap-3">
-                  <div className="relative w-14 h-14 shrink-0">
-                    <span
-                      className="absolute inset-0 block rounded-full p-[2px]"
-                      style={{ background: 'conic-gradient(from 200deg,#FFF3D6,#8A5E12,#F7E3AE,#8A5E12,#FFF3D6)' }}
-                    >
-                      <span className="w-full h-full rounded-full bg-wine-950 flex items-center justify-center font-black text-xl text-gold-light">
-                        {m.kick.replace(/[^A-Za-z0-9\u0600-\u06FF]/g, '').charAt(0).toUpperCase() || 'خ'}
-                      </span>
-                      {p.avatar && (
-                        <img
-                          src={p.avatar} alt={p.name} loading={eager ? 'eager' : 'lazy'}
-                          fetchPriority={eager ? 'high' : 'auto'} decoding="async"
-                          width={200} height={200}
-                          onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                          className="absolute inset-[2px] rounded-full object-cover bg-wine-950"
-                        />
-                      )}
-                    </span>
-                    {p.live && (
-                      <span className="absolute bottom-0 end-0 w-3.5 h-3.5 rounded-full bg-gold border-2 border-wine-950 shadow-[0_0_10px_#E3B341]" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1 pb-0.5">
-                    <p className="text-[15px] font-black text-white truncate" dir="ltr">
-                      {p.name}
-                    </p>
-                    <p className="text-[11px] font-bold text-white/40 truncate" dir="ltr">
-                      {isDiscordOnly ? (
-                        <span className="text-gold/70">DISCORD · {m.discordId}</span>
-                      ) : (
-                        <>@{p.handle} <span className="text-gold/60">• KICK: {m.kick}</span></>
-                      )}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="text-[11.5px] text-white/45 font-medium leading-relaxed mt-2 line-clamp-2 min-h-[32px]" dir="auto">
-                  {p.bio || (isDiscordOnly ? t.house : '---')}
-                </p>
-
-                <div className="flex items-center gap-2 mt-2.5">
-                  {isDiscordOnly ? (
-                    <span className="text-[11px] font-black text-gold/80">{t.discordOnly}</span>
-                  ) : (
-                    <span className="text-[11px] font-black text-white/70" dir="ltr">
-                      {compact(p.followers)} <span className="font-bold text-white/35">{t.followers}</span>
-                    </span>
-                  )}
-                  <span className="ms-auto flex items-center gap-1.5">
-                    {isDiscordOnly ? (
-                      <a
-                        href={discordDm(m.discordId)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={lang === 'ar' ? 'مراسلة خاصة على ديسكورد' : 'Direct message on Discord'}
-                        className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-gradient-to-b from-gold-light to-gold text-wine-950 text-[11px] font-black hover:brightness-105 active:scale-95 transition-all"
-                      >
-                        <MessageIcon className="w-3.5 h-3.5" />
-                        {t.dm}
-                      </a>
-                    ) : (
-                      <a
-                        href={`https://x.com/${m.x}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-white text-black text-[11px] font-black hover:brightness-90 active:scale-95 transition-all"
-                      >
-                        <XIconSmall className="w-3 h-3" />
-                        {t.follow}
-                      </a>
-                    )}
-                  </span>
                 </div>
               </div>
-              {/* خط سفلي ذهبي يتمدد */}
-              <span className="absolute bottom-0 start-0 h-[2px] w-0 group-hover:w-full bg-gradient-to-r from-gold-light to-gold-deep transition-all duration-500" />
+
+              {/* Tailored bottom accent bar */}
+              <span
+                className="absolute bottom-0 start-0 h-[2px] w-0 group-hover:w-full transition-all duration-500"
+                style={{ background: `linear-gradient(90deg, ${m.theme.accentSoft}, ${m.theme.accent})` }}
+              />
             </div>
           );
         })}

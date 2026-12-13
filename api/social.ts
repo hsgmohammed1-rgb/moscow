@@ -13,6 +13,7 @@ const HANDLES = {
   kick: 'moscow',
   tiktok: 'cmosccow',
   twitter: 'Moscw0',
+  discord: 'moscoww',
 } as const;
 
 type Platform = keyof typeof HANDLES;
@@ -83,6 +84,13 @@ function parseFollowersFromText(text: string): number | null {
   return m ? parseCompact(m[1]) : null;
 }
 
+async function getDiscord(): Promise<{ count: number; source: string }> {
+  const d = await fetchJson(`https://discord.com/api/v9/invites/${HANDLES.discord}?with_counts=true`);
+  const n = parseCompact(d?.approximate_member_count);
+  if (!n) throw new Error('discord: empty');
+  return { count: n, source: 'discord_invite' };
+}
+
 async function getKick(): Promise<{ count: number; source: string }> {
   const d = await fetchJson(`https://kick.com/api/v2/channels/${HANDLES.kick}`, 9000, { 'User-Agent': 'Mozilla/5.0' });
   const n = parseCompact(d?.channel?.followers_count ?? d?.followers_count);
@@ -130,7 +138,7 @@ export default async function handler(request: Request) {
   const platform = (searchParams.get('platform') || '').toLowerCase() as Platform;
 
   if (!platform || !(platform in HANDLES)) {
-    return new Response(JSON.stringify({ error: 'Use ?platform=kick|tiktok|twitter' }), {
+    return new Response(JSON.stringify({ error: 'Use ?platform=kick|tiktok|twitter|discord' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
     });
@@ -141,6 +149,7 @@ export default async function handler(request: Request) {
       kick: getKick,
       tiktok: getTikTok,
       twitter: getTwitter,
+      discord: getDiscord,
     };
     const { count, source } = await loaders[platform]();
     return new Response(JSON.stringify({ platform, count, source, updatedAt: new Date().toISOString() }), {

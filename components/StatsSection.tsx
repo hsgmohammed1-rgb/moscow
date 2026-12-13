@@ -440,16 +440,13 @@ export const StatsSection: React.FC<StatsSectionProps> = ({ lang }) => {
                         {lang === 'en' ? 'SUBSCRIBE' : 'اشترك الآن'}
                         <svg className={`w-3.5 h-3.5 ${lang === 'ar' ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
                       </a>
-                      {(!channelInfo.subscriber_badges || channelInfo.subscriber_badges.length === 0) && (
-                        <SubscribeGuide lang={lang} />
-                      )}
                     </div>
                   </div>
                 </div>
 
-                {/* sub badges podium */}
+                {/* sub badges podium OR animated Moscow Subscriber Perks when no badges yet */}
                 <div className="flex-1 w-full min-w-0">
-                  {channelInfo.subscriber_badges && channelInfo.subscriber_badges.length > 0 && (
+                  {channelInfo.subscriber_badges && channelInfo.subscriber_badges.length > 0 ? (
                     <>
                       <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2.5 mb-4">
                         <span className="text-[10px] text-white/40 font-black uppercase tracking-[0.25em]">{t.subBadges}</span>
@@ -475,6 +472,82 @@ export const StatsSection: React.FC<StatsSectionProps> = ({ lang }) => {
                         ))}
                       </div>
                     </>
+                  ) : (
+                    <div>
+                      <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2.5 mb-3.5">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] text-gold-light font-black uppercase tracking-[0.22em]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-crimson animate-pulse shadow-[0_0_8px_#DC2626]" />
+                          {lang === 'en' ? 'SUBSCRIBER PERKS' : 'مزايا المشتركين'}
+                        </span>
+                        <SubscribeGuide lang={lang} />
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        {[
+                          {
+                            ar: 'مشاهدة بلا إعلانات',
+                            en: 'Ad-Free Stream',
+                            subAr: 'بث صافي مباشر',
+                            subEn: 'Zero interruptions',
+                            accent: '#E2E8F0',
+                            icon: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z',
+                          },
+                          {
+                            ar: 'أولوية الفعاليات',
+                            en: 'Event Priority',
+                            subAr: 'لعب وتحديات',
+                            subEn: 'Join lobbies first',
+                            accent: '#DC2626',
+                            icon: 'M13 10V3L4 14h7v7l9-11h-7z',
+                          },
+                          {
+                            ar: 'رتبة الدسكورد',
+                            en: 'Discord VIP Role',
+                            subAr: 'رومات خاصة',
+                            subEn: 'Exclusive channels',
+                            accent: '#5865F2',
+                            icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
+                          },
+                          {
+                            ar: 'دعم مباشر',
+                            en: 'Direct Support',
+                            subAr: 'تطوير البث اليومي',
+                            subEn: 'Fuel the stream',
+                            accent: '#53FC18',
+                            icon: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
+                          },
+                        ].map((perk, idx) => (
+                          <div
+                            key={perk.en}
+                            className="group/perk relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-black/50 p-3 text-center transition-all duration-300 hover:-translate-y-1 hover:border-gold/45 opacity-0 animate-fade-in-up"
+                            style={{ animationDelay: `${idx * 90}ms` }}
+                          >
+                            <span
+                              className="absolute top-0 inset-x-4 h-[1.5px] rounded-full opacity-70 group-hover/perk:opacity-100 transition-opacity"
+                              style={{ background: `linear-gradient(90deg, transparent, ${perk.accent}, transparent)` }}
+                            />
+                            <div
+                              className="mx-auto w-9 h-9 rounded-xl flex items-center justify-center mb-2 transition-transform duration-300 group-hover/perk:scale-110 group-hover/perk:-rotate-3"
+                              style={{
+                                background: `${perk.accent}18`,
+                                border: `1px solid ${perk.accent}45`,
+                                color: perk.accent,
+                                boxShadow: `0 0 18px -6px ${perk.accent}`,
+                              }}
+                            >
+                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d={perk.icon} />
+                              </svg>
+                            </div>
+                            <p className="text-[11px] sm:text-xs font-black text-white leading-tight">
+                              {lang === 'en' ? perk.en : perk.ar}
+                            </p>
+                            <p className="text-[9.5px] font-bold text-white/40 mt-1 leading-tight">
+                              {lang === 'en' ? perk.subEn : perk.subAr}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   )}
                 </div>
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense, lazy } from 'react';
-import { KickIcon, XIcon, TikTokIcon, WhatsAppIcon } from './components/Icons';
+import { KickIcon, XIcon, TikTokIcon, WhatsAppIcon, DiscordIcon } from './components/Icons';
 import { SocialLink, Language } from './types';
 import { supabase } from './supabaseClient';
 import { SponsorsSection, ClipsSection, ScheduleSection, FAQSection } from './components/PublicWidgets';
@@ -13,6 +13,8 @@ import { asset } from './utils/asset';
 
 // Heavy below-fold / on-demand chunks — split out of first paint
 const StatsSection = lazy(() => import('./components/StatsSection').then(m => ({ default: m.StatsSection })));
+const DiscordOpening = lazy(() => import('./components/DiscordOpening'));
+const ModeratorsSection = lazy(() => import('./components/ModeratorsSection'));
 const MediaModal = lazy(() => import('./components/MediaModal').then(m => ({ default: m.MediaModal })));
 const LiveTheater = lazy(() => import('./components/LiveTheater').then(m => ({ default: m.LiveTheater })));
 
@@ -26,6 +28,7 @@ const LINKS = {
   twitter: 'https://x.com/Moscw0',
   whatsapp: 'https://www.whatsapp.com/channel/0029VbDJGvYDDmFYM68AGk1M',
   tiktok: 'https://www.tiktok.com/@cmosccow',
+  discord: 'https://discord.gg/moscoww',
   support: 'https://creators.sa/moscow',
 };
 
@@ -54,9 +57,9 @@ const TRANSLATIONS = {
     status: 'LIVE NOW',
     statusOffline: 'OFFLINE',
     headerTitle: 'OFFICIAL STREAM HUB',
-    bio: 'Moscow — Content creator & Kick Arabic Partner from Kuwait. Daily live streams, interactive chat, and unforgettable moments.',
-    tags: ['Kick Partner', 'Kuwait', 'Live Streams'],
-    footer: '© 2026 Moscow. All Rights Reserved.',
+    bio: 'Fahad Al-Subaie (Moscow) — 21, from Kuwait. Content creator & Kick Arabic Partner streaming daily.',
+    tags: ['Fahad Al-Subaie', 'Age 21', 'Kuwait', 'Kick Partner'],
+    footer: '© 2026 Moscow (Fahad Al-Subaie). All Rights Reserved.',
     watchLive: 'Watch Live',
     joinWhatsapp: 'Join WhatsApp',
     subOnly: 'SUB ONLY',
@@ -68,8 +71,12 @@ const TRANSLATIONS = {
     highlights: 'Stream highlights',
     socialsTitle: 'Social Arena',
     socialsSub: 'One hub — all official Moscow platforms.',
+    discordTitle: 'Discord Grand Opening',
+    discordSub: 'Today is the official opening — grab the scissors, cut the ribbon, and join!',
     supportTitle: 'Support Arena',
     supportSub: 'Your support keeps the stream stronger every day.',
+    modsTitle: 'Moderators',
+    modsSub: 'The official moderation team leading and protecting the community.',
     hallTitle: 'HALL OF LEGENDS',
     hallSub: 'Live top supporters via Creators.sa',
     pollLive: 'LIVE POLL',
@@ -85,9 +92,9 @@ const TRANSLATIONS = {
     status: 'بث مباشر الآن',
     statusOffline: 'غير متصل حالياً',
     headerTitle: 'مركز موسكو للبث المباشر',
-    bio: 'موسكو — صانع محتوى وشريك كيك العربي من الكويت. بثوث مباشرة، تفاعل يومي، وأجواء مختلفة.',
-    tags: ['شريك كيك', 'الكويت', 'بثوث مباشرة'],
-    footer: '© 2026 Moscow. جميع الحقوق محفوظة.',
+    bio: 'فهد السبيعي (موسكو) — 21 سنة من الكويت. صانع محتوى وشريك كيك العربي، بثوث مباشرة وتفاعل يومي.',
+    tags: ['فهد السبيعي', '21 سنة', 'الكويت', 'شريك كيك'],
+    footer: '© 2026 Moscow · فهد السبيعي. جميع الحقوق محفوظة.',
     watchLive: 'شاهد البث',
     joinWhatsapp: 'قناة الواتساب',
     subOnly: 'للمشتركين فقط',
@@ -99,8 +106,12 @@ const TRANSLATIONS = {
     highlights: 'لقطات ممتعة من البث',
     socialsTitle: 'ساحة التواصل',
     socialsSub: 'جميع منصات موسكو الرسمية في مكان واحد.',
+    discordTitle: 'افتتاح الدسكورد اليوم',
+    discordSub: 'امسك المقص واقطع شريط الافتتاح الرسمي لسيرفر Moscow!',
     supportTitle: 'ساحة الدعم',
     supportSub: 'دعمكم هو الوقود الحقيقي لاستمرار البث وتطويره.',
+    modsTitle: 'المشرفون',
+    modsSub: 'فريق الإشراف الرسمي لإدارة الشات والمجتمع — يتحدث تلقائياً.',
     hallTitle: 'قاعة الأساطير',
     hallSub: 'أعلى الداعمين المباشرين عبر Creators.sa',
     pollLive: 'تصويت مباشر',
@@ -110,7 +121,7 @@ const TRANSLATIONS = {
     statsHours: 'ساعة مشاهدة',
     statsPlatforms: 'منصات رسمية',
     shareTitle: 'مركز بث Moscow',
-    shareText: 'تابع بث موسكو المباشر على كيك!',
+    shareText: 'تابع بث موسكو (فهد السبيعي) المباشر على كيك!',
   },
 };
 
@@ -337,28 +348,35 @@ const DeferredMount: React.FC<{ children: React.ReactNode; rootMargin?: string; 
 
 type MarqueeCell =
   | { kind: 'txt'; label: string; highlight?: 'chrome' | 'scar' }
-  | { kind: 'tag'; label: string };
+  | { kind: 'tag'; label: string }
+  | { kind: 'char'; img: string; name: string; role: string; tone: 'iaa' | 'scar' | 'lspd' };
 
 const Marquee: React.FC<{ lang: Language }> = ({ lang }) => {
   const ar = lang === 'ar';
   const cells: MarqueeCell[] = ar
     ? [
-        { kind: 'txt', label: 'موسكو · MOSCOW', highlight: 'chrome' },
+        { kind: 'txt', label: 'فهد السبيعي', highlight: 'chrome' },
+        { kind: 'txt', label: 'موسكو · MOSCOW', highlight: 'scar' },
+        { kind: 'txt', label: '21 سنة' },
         { kind: 'txt', label: 'الكويت' },
-        { kind: 'txt', label: 'شريك كيك العربي', highlight: 'scar' },
-        { kind: 'tag', label: 'KICK.COM/MOSCOW' },
-        { kind: 'txt', label: 'بثوث مباشرة يومية' },
-        { kind: 'tag', label: 'CREATORS.SA/MOSCOW' },
+        { kind: 'txt', label: 'شريك كيك العربي' },
+        { kind: 'tag', label: 'شخصيات قراند' },
+        { kind: 'char', img: asset('/char-cole.jpg'), name: 'Cole Bumsted', role: 'عميل في العمليات السرية IAA', tone: 'iaa' },
+        { kind: 'char', img: asset('/char-soprano.jpg'), name: 'Moscow Soprano', role: 'فرد في عصابة السكراب', tone: 'scar' },
+        { kind: 'char', img: asset('/char-fahad.jpg'), name: 'Fahad AlSubaie', role: 'عسكري في LSPD', tone: 'lspd' },
       ]
     : [
-        { kind: 'txt', label: 'MOSCOW', highlight: 'chrome' },
+        { kind: 'txt', label: 'FAHAD AL-SUBAIE', highlight: 'chrome' },
+        { kind: 'txt', label: 'MOSCOW', highlight: 'scar' },
+        { kind: 'txt', label: 'AGE 21' },
         { kind: 'txt', label: 'KUWAIT' },
-        { kind: 'txt', label: 'KICK ARABIC PARTNER', highlight: 'scar' },
-        { kind: 'tag', label: 'KICK.COM/MOSCOW' },
-        { kind: 'txt', label: 'LIVE STREAMS & COMMUNITY' },
-        { kind: 'tag', label: 'CREATORS.SA/MOSCOW' },
+        { kind: 'txt', label: 'KICK ARABIC PARTNER' },
+        { kind: 'tag', label: 'GTA CHARACTERS' },
+        { kind: 'char', img: asset('/char-cole.jpg'), name: 'Cole Bumsted', role: 'IAA Covert Operations', tone: 'iaa' },
+        { kind: 'char', img: asset('/char-soprano.jpg'), name: 'Moscow Soprano', role: 'Scrab Gang Member', tone: 'scar' },
+        { kind: 'char', img: asset('/char-fahad.jpg'), name: 'Fahad AlSubaie', role: 'LSPD Officer', tone: 'lspd' },
       ];
-  const row = Array.from({ length: 6 }, () => cells).flat();
+  const row = Array.from({ length: 4 }, () => cells).flat();
   return (
     <div className="hq-strip" dir={ar ? 'rtl' : 'ltr'} aria-hidden="true">
       <div className="hq-track">
@@ -374,6 +392,15 @@ const Marquee: React.FC<{ lang: Language }> = ({ lang }) => {
                 <span className="hq-tag-line" />
                 {c.label}
                 <span className="hq-tag-line" />
+              </span>
+            )}
+            {c.kind === 'char' && (
+              <span className={`hq-char hq-char-${c.tone}`}>
+                <img src={c.img} alt="" width={30} height={30} loading="eager" decoding="async" />
+                <span className="hq-char-body">
+                  <span className="hq-char-name">{c.name}</span>
+                  <span className="hq-char-role">{c.role}</span>
+                </span>
               </span>
             )}
             <span className="hq-dia" />
@@ -823,6 +850,7 @@ const BRAND_GRADIENTS: Record<string, string> = {
   TikTok: 'linear-gradient(135deg, rgba(254,44,85,0.15), rgba(21,24,34,0.6) 58%, transparent)',
   X: 'linear-gradient(135deg, rgba(248,250,252,0.12), rgba(15,17,24,0.65) 60%, transparent)',
   WhatsApp: 'linear-gradient(135deg, rgba(37,211,102,0.13), rgba(21,24,34,0.6) 58%, transparent)',
+  Discord: 'linear-gradient(135deg, rgba(88,101,242,0.16), rgba(21,24,34,0.6) 58%, transparent)',
 };
 
 const SocialCard: React.FC<{
@@ -1291,10 +1319,12 @@ export default function App() {
   const [socialStats, setSocialStats] = useState<Record<string, string>>({
     KICK: formatFollowerCount(FALLBACK.kick!),
     X: formatFollowerCount(FALLBACK.twitter!),
+    Discord: formatFollowerCount(FALLBACK.discord!),
   });
   const [socialRaw, setSocialRaw] = useState<Record<string, number>>({
     kick: FALLBACK.kick!,
     twitter: FALLBACK.twitter!,
+    discord: FALLBACK.discord!,
   });
   const [clanHours, setClanHours] = useState(0);
 
@@ -1391,12 +1421,13 @@ export default function App() {
 
   // Live social counters
   useEffect(() => {
-    const apply = (stats: { kick?: number; tiktok?: number; twitter?: number }) => {
+    const apply = (stats: { kick?: number; tiktok?: number; twitter?: number; discord?: number }) => {
       setSocialStats((prev) => ({
         ...prev,
         ...(stats.kick ? { KICK: formatFollowerCount(stats.kick) } : {}),
         ...(stats.tiktok ? { TikTok: formatFollowerCount(stats.tiktok) } : {}),
         ...(stats.twitter ? { X: formatFollowerCount(stats.twitter) } : {}),
+        ...(stats.discord ? { Discord: formatFollowerCount(stats.discord) } : {}),
       }));
       setSocialRaw((prev) => {
         const next = { ...prev };
@@ -1459,7 +1490,7 @@ export default function App() {
   }, []);
 
   const totalFollowers = useMemo(
-    () => ['kick', 'tiktok', 'twitter'].reduce((sum, platform) => sum + (socialRaw[platform] || 0), 0),
+    () => ['kick', 'tiktok', 'twitter', 'discord'].reduce((sum, platform) => sum + (socialRaw[platform] || 0), 0),
     [socialRaw],
   );
 
@@ -1511,6 +1542,16 @@ export default function App() {
         username: lang === 'ar' ? 'قناة الواتساب' : 'WhatsApp Channel',
         hex: '#25D366',
         specialDetail: lang === 'ar' ? 'تنبيهات البث المباشر والتواصل' : 'Live alerts & updates',
+      },
+      {
+        name: 'Discord',
+        url: LINKS.discord,
+        icon: <DiscordIcon className="w-7 h-7" />,
+        color: '',
+        username: 'discord.gg/moscoww',
+        hex: '#5865F2',
+        followerCount: socialStats['Discord'],
+        specialDetail: lang === 'ar' ? 'افتتاح السيرفر اليوم!' : 'Grand opening today!',
       },
     ];
     setSocials(cards);
@@ -1727,7 +1768,9 @@ export default function App() {
     const links = [
       { id: 'socials', ar: 'التواصل', en: 'Socials' },
       ...(showTheater ? [{ id: 'live', ar: 'البث', en: 'Live' }] : []),
+      { id: 'discord', ar: 'الدسكورد', en: 'Discord' },
       { id: 'support', ar: 'الدعم', en: 'Support' },
+      { id: 'moderators', ar: 'المشرفون', en: 'Mods' },
       ...(showDebrief ? [{ id: 'report', ar: 'الجلسة', en: 'Session' }] : []),
     ];
     if (hasSchedule) links.push({ id: 'schedule', ar: 'الجدول', en: 'Schedule' });
@@ -1786,8 +1829,10 @@ export default function App() {
   }, [navLinks]);
 
   const theaterNo = '02';
-  const supportNo = showTheater ? '03' : '02';
-  const debriefNo = '03';
+  const discordNo = showTheater ? '03' : '02';
+  const supportNo = showTheater ? '04' : '03';
+  const modsNo = showTheater ? '05' : '04';
+  const debriefNo = showTheater ? '06' : '05';
 
   return (
     <div className={`grain relative min-h-screen w-full overflow-x-hidden ${lang === 'ar' ? 'font-arabic' : 'font-sans'}`}>
@@ -2038,7 +2083,7 @@ export default function App() {
                 {[
                   { v: formatFollowerCount(totalFollowers) || '—', l: t.statsTotal, hot: true },
                   { v: clanHours > 0 ? formatFollowerCount(clanHours) : '—', l: t.statsHours },
-                  { v: '4', l: t.statsPlatforms },
+                  { v: '5', l: t.statsPlatforms },
                 ].map((s, i) => (
                   <div key={i} className={`stat-tile ${s.hot ? 'stat-tile-hot' : ''}`}>
                     <span className="stat-tile-line" aria-hidden="true" />
@@ -2101,7 +2146,7 @@ export default function App() {
 
         <Marquee lang={lang} />
 
-        {/* ===== SOCIALS BENTO (1 Featured Kick + 3 Balanced Cards) ===== */}
+        {/* ===== SOCIALS BENTO (1 Featured Kick + 4 Balanced Cards) ===== */}
         <section id="socials" className="pt-12 md:pt-16 scroll-mt-28">
           <Reveal>
             <SectionHeading no="01" title={t.socialsTitle} sub={t.socialsSub} en="SOCIAL ARENA" />
@@ -2112,9 +2157,9 @@ export default function App() {
                 <SocialCard social={kickCard} index={0} featured live={streamInfo.isLive} lang={lang} status={kickStatus} stats={kickStats} />
               </Reveal>
             )}
-            <div className="lg:col-span-7 grid grid-cols-1 gap-3 md:gap-4">
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
               {restSocials.map((s, i) => (
-                <Reveal key={s.name} delay={Math.min((i + 1) * 70, 300)}>
+                <Reveal key={s.name} delay={Math.min((i + 1) * 70, 300)} className="h-full">
                   <SocialCard social={s} index={i + 1} lang={lang} />
                 </Reveal>
               ))}
@@ -2142,6 +2187,18 @@ export default function App() {
           </section>
         )}
 
+        {/* ===== DISCORD GRAND OPENING ===== */}
+        <section id="discord" className="pt-12 md:pt-16 scroll-mt-28">
+          <Reveal>
+            <SectionHeading no={discordNo} title={t.discordTitle} sub={t.discordSub} en="DISCORD OPENING" />
+          </Reveal>
+          <Reveal delay={70}>
+            <Suspense fallback={<div className="w-full h-80 rounded-[30px] border border-gold/15 bg-white/[0.02] animate-pulse" />}>
+              <DiscordOpening lang={lang} />
+            </Suspense>
+          </Reveal>
+        </section>
+
         {/* ===== SUPPORT ===== */}
         <section id="support" className="pt-12 md:pt-16 scroll-mt-28">
           <Reveal>
@@ -2149,6 +2206,20 @@ export default function App() {
           </Reveal>
           <Reveal delay={80}>
             <SupportArena lang={lang} supporters={supporters} />
+          </Reveal>
+        </section>
+
+        {/* ===== MODERATORS ===== */}
+        <section id="moderators" className="pt-12 md:pt-16 scroll-mt-28">
+          <Reveal>
+            <SectionHeading no={modsNo} title={t.modsTitle} sub={t.modsSub} en="MODERATORS" />
+          </Reveal>
+          <Reveal delay={80}>
+            <Suspense fallback={<div className="w-full h-72 rounded-[26px] border border-gold/15 bg-white/[0.02] animate-pulse" />}>
+              <DeferredMount minHeight={300}>
+                <ModeratorsSection lang={lang} />
+              </DeferredMount>
+            </Suspense>
           </Reveal>
         </section>
 

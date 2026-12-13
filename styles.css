@@ -349,6 +349,146 @@ button:focus-visible { outline: 2px solid #e2e8f0; outline-offset: 3px; border-r
   background: linear-gradient(90deg, transparent, rgba(226, 232, 240, 0.65));
 }
 .hq-tag-line:last-child { transform: scaleX(-1); }
+
+/* GTA character chips inside the identity marquee */
+.hq-char {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 5px;
+  padding-inline-start: 6px;
+  padding-inline-end: 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  background: linear-gradient(155deg, rgba(21, 24, 34, 0.94), rgba(5, 5, 7, 0.97));
+  box-shadow: inset 0 1px 0 rgba(248, 250, 252, 0.08), 0 6px 18px -10px rgba(0, 0, 0, 0.95);
+}
+.hq-char img {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 999px;
+  object-fit: cover;
+  object-position: top center;
+  background: #050507;
+}
+.hq-char-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+.hq-char-name {
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #f8fafc;
+}
+.hq-char-role {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(248, 250, 252, 0.56);
+}
+.hq-char-iaa { border-color: rgba(148, 163, 184, 0.35); }
+.hq-char-iaa img { box-shadow: 0 0 0 1.5px rgba(226, 232, 240, 0.7), 0 0 14px -2px rgba(226, 232, 240, 0.4); }
+.hq-char-iaa .hq-char-name { color: #e2e8f0; }
+
+.hq-char-scar { border-color: rgba(220, 38, 38, 0.42); }
+.hq-char-scar img { box-shadow: 0 0 0 1.5px rgba(220, 38, 38, 0.8), 0 0 16px -2px rgba(220, 38, 38, 0.55); }
+.hq-char-scar .hq-char-name { color: #fca5a5; }
+
+.hq-char-lspd { border-color: rgba(56, 189, 248, 0.42); }
+.hq-char-lspd img { box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.8), 0 0 16px -2px rgba(56, 189, 248, 0.5); }
+.hq-char-lspd .hq-char-name { color: #bae6fd; }
+
+@media (min-width: 768px) {
+  .hq-char-name { font-size: 13.5px; }
+  .hq-char-role { font-size: 11px; }
+}
+
+/* ============================================================
+   Discord Grand Opening — Interactive Ribbon & Scissors
+   ============================================================ */
+.ribbon-half {
+  position: absolute;
+  top: 50%;
+  height: 18px;
+  width: calc(50% - 14px);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 24px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.65s var(--ease), opacity 0.55s ease;
+}
+.ribbon-left {
+  left: 0;
+  border-radius: 99px 4px 4px 99px;
+}
+.ribbon-right {
+  right: 0;
+  border-radius: 4px 99px 99px 4px;
+}
+.ribbon-trim {
+  position: absolute;
+  inset-inline: 10px;
+  top: 3px;
+  bottom: 3px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.42);
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+}
+.ribbon-left.is-cut {
+  transform: translate(-115%, -40%) rotate(-12deg);
+  opacity: 0;
+}
+.ribbon-right.is-cut {
+  transform: translate(115%, -40%) rotate(12deg);
+  opacity: 0;
+}
+
+.scissor-btn {
+  cursor: grab;
+}
+.scissor-btn:active {
+  cursor: grabbing;
+}
+.scissor-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  animation: tickGlow 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.scissor-svg .blade-top,
+.scissor-svg .blade-bottom {
+  transform-origin: 12px 12px;
+  transition: transform 0.25s var(--ease);
+}
+.scissor-btn:hover .blade-top { transform: rotate(-10deg); }
+.scissor-btn:hover .blade-bottom { transform: rotate(10deg); }
+.scissor-btn.is-snipping .blade-top { animation: snipTop 0.32s ease-in-out 2; }
+.scissor-btn.is-snipping .blade-bottom { animation: snipBot 0.32s ease-in-out 2; }
+@keyframes snipTop {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-22deg); }
+}
+@keyframes snipBot {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(22deg); }
+}
+
+.scissor-spark {
+  position: absolute;
+  border-radius: 999px;
+  animation: sparkBurst 0.72s var(--ease) forwards;
+}
+@keyframes sparkBurst {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+}
 @media (max-width: 767px) {
   .hq-track { animation-duration: 90s; }
 }

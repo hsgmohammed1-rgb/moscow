@@ -3,6 +3,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import socialHandler from './api/social.ts';
 import kickHandler from './api/kick.ts';
+import modsHandler from './api/mods.ts';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
@@ -30,6 +31,19 @@ export default defineConfig(({ mode }) => {
               } catch (err: any) {
                 res.statusCode = 502;
                 res.end(JSON.stringify({ count: null, error: err?.message || 'failed' }));
+              }
+              return;
+            }
+            if (req.url && req.url.startsWith('/api/mods')) {
+              try {
+                const base = `http://${req.headers.host || 'localhost'}`;
+                const webRes = await modsHandler(new Request(new URL(req.url, base).toString(), { method: req.method || 'GET' }));
+                res.statusCode = webRes.status;
+                webRes.headers.forEach((value, key) => res.setHeader(key, value));
+                res.end(await webRes.text());
+              } catch (err: any) {
+                res.statusCode = 502;
+                res.end(JSON.stringify({ error: err?.message || 'failed' }));
               }
               return;
             }
