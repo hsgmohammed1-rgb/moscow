@@ -13,7 +13,6 @@ import { asset } from './utils/asset';
 
 // Heavy below-fold / on-demand chunks — split out of first paint
 const StatsSection = lazy(() => import('./components/StatsSection').then(m => ({ default: m.StatsSection })));
-const DiscordOpening = lazy(() => import('./components/DiscordOpening'));
 const ModeratorsSection = lazy(() => import('./components/ModeratorsSection'));
 const MediaModal = lazy(() => import('./components/MediaModal').then(m => ({ default: m.MediaModal })));
 const LiveTheater = lazy(() => import('./components/LiveTheater').then(m => ({ default: m.LiveTheater })));
@@ -71,8 +70,6 @@ const TRANSLATIONS = {
     highlights: 'Stream highlights',
     socialsTitle: 'Social Arena',
     socialsSub: 'One hub — all official Moscow platforms.',
-    discordTitle: 'Discord Grand Opening',
-    discordSub: 'Today is the official opening — grab the scissors, cut the ribbon, and join!',
     supportTitle: 'Support Arena',
     supportSub: 'Your support keeps the stream stronger every day.',
     modsTitle: 'Moderators',
@@ -106,8 +103,6 @@ const TRANSLATIONS = {
     highlights: 'لقطات ممتعة من البث',
     socialsTitle: 'ساحة التواصل',
     socialsSub: 'جميع منصات موسكو الرسمية في مكان واحد.',
-    discordTitle: 'افتتاح الدسكورد اليوم',
-    discordSub: 'امسك المقص واقطع شريط الافتتاح الرسمي لسيرفر Moscow!',
     supportTitle: 'ساحة الدعم',
     supportSub: 'دعمكم هو الوقود الحقيقي لاستمرار البث وتطويره.',
     modsTitle: 'المشرفون',
@@ -880,9 +875,7 @@ const SocialCard: React.FC<{
   const active = hover || launching;
   const card = (
     <div
-      className={`card-sheen relative h-full rounded-[22px] border bg-wine-900/92 overflow-hidden transition-all duration-300 group-hover:-translate-y-1 group-active:translate-y-0 group-active:scale-[0.985] ${
-        featured ? 'flex flex-col' : ''
-      } ${launching ? 'glitch-active' : ''} ${pressed ? 'scale-[0.985]' : ''}`}
+      className={`card-sheen relative h-full rounded-[22px] border bg-wine-900/92 overflow-hidden transition-all duration-300 group-hover:-translate-y-1 group-active:translate-y-0 group-active:scale-[0.985] flex flex-col ${launching ? 'glitch-active' : ''} ${pressed ? 'scale-[0.985]' : ''}`}
       style={{
         borderColor: launching ? brand : active ? `${brand}99` : 'rgba(226,232,240,0.12)',
         boxShadow: active
@@ -912,7 +905,7 @@ const SocialCard: React.FC<{
         <span className="absolute bottom-0 start-0 h-1 animate-charge z-30" style={{ width: '100%', backgroundColor: brand, boxShadow: `0 0 12px ${brand}` }} />
       )}
 
-      <div className={`relative p-3 sm:p-4 lg:p-5 flex items-center gap-3 sm:gap-4 ${featured ? 'min-h-[104px]' : 'min-h-[92px]'}`}>
+      <div className={`relative p-3 sm:p-4 lg:p-5 flex items-center gap-3 sm:gap-4 ${featured ? 'min-h-[104px]' : 'min-h-[92px] flex-1'}`}>
         <div
           className={`${
             featured ? 'w-[54px] h-[54px] sm:w-[64px] sm:h-[64px]' : 'w-[48px] h-[48px] sm:w-[56px] sm:h-[56px]'
@@ -1550,7 +1543,7 @@ export default function App() {
         username: 'discord.gg/moscoww',
         hex: '#5865F2',
         followerCount: socialStats['Discord'],
-        specialDetail: lang === 'ar' ? 'افتتاح السيرفر اليوم!' : 'Grand opening today!',
+        specialDetail: lang === 'ar' ? 'سيرفر المجتمع الرسمي' : 'Official community server',
       },
     ];
     setSocials(cards);
@@ -1767,7 +1760,6 @@ export default function App() {
     const links = [
       { id: 'socials', ar: 'التواصل', en: 'Socials' },
       ...(showTheater ? [{ id: 'live', ar: 'البث', en: 'Live' }] : []),
-      { id: 'discord', ar: 'الدسكورد', en: 'Discord' },
       { id: 'support', ar: 'الدعم', en: 'Support' },
       { id: 'moderators', ar: 'المشرفون', en: 'Mods' },
       ...(showDebrief ? [{ id: 'report', ar: 'الجلسة', en: 'Session' }] : []),
@@ -1828,10 +1820,9 @@ export default function App() {
   }, [navLinks]);
 
   const theaterNo = '02';
-  const discordNo = showTheater ? '03' : '02';
-  const supportNo = showTheater ? '04' : '03';
-  const modsNo = showTheater ? '05' : '04';
-  const debriefNo = showTheater ? '06' : '05';
+  const supportNo = showTheater ? '03' : '02';
+  const modsNo = showTheater ? '04' : '03';
+  const debriefNo = showTheater ? '05' : '04';
 
   return (
     <div className={`grain relative min-h-screen w-full overflow-x-hidden ${lang === 'ar' ? 'font-arabic' : 'font-sans'}`}>
@@ -2185,18 +2176,6 @@ export default function App() {
             </Suspense>
           </section>
         )}
-
-        {/* ===== DISCORD GRAND OPENING ===== */}
-        <section id="discord" className="pt-12 md:pt-16 scroll-mt-28">
-          <Reveal>
-            <SectionHeading no={discordNo} title={t.discordTitle} sub={t.discordSub} en="DISCORD OPENING" />
-          </Reveal>
-          <Reveal delay={70}>
-            <Suspense fallback={<div className="w-full h-80 rounded-[30px] border border-gold/15 bg-white/[0.02] animate-pulse" />}>
-              <DiscordOpening lang={lang} />
-            </Suspense>
-          </Reveal>
-        </section>
 
         {/* ===== SUPPORT ===== */}
         <section id="support" className="pt-12 md:pt-16 scroll-mt-28">
