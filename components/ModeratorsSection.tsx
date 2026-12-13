@@ -3,7 +3,7 @@ import type { Language } from '../types';
 
 // ============================================================
 //  MODERATORS — المشرفون (تحديث حي من /api/mods كل مرة)
-//  ixravii: المشرفة الرئيسية في القمة بتاج
+//  ixravii: المشرفة الرئيسية (الأولى) · faisalf04919631: المشرف الثاني — كلاهما بتاج
 //  كل مشرف مصمم بلوحة ألوان متناسقة مع صورته وبانره مع الحفاظ على الطابع الداكن
 // ============================================================
 
@@ -17,6 +17,7 @@ interface ModTheme {
 interface RosterEntry {
   x: string;
   isHead?: boolean;
+  role?: { ar: string; en: string };
   fallbackName: string;
   fallbackBio: string;
   fallbackAvatar: string;
@@ -25,20 +26,40 @@ interface RosterEntry {
   theme: ModTheme;
 }
 
-const HEAD_MOD: RosterEntry = {
-  x: 'ixravii',
-  isHead: true,
-  fallbackName: '𝑅𝑒𝑒𝑚',
-  fallbackBio: '',
-  fallbackAvatar: 'https://pbs.twimg.com/profile_images/2128632360467828736/JU-y1WjX_400x400.jpg',
-  fallbackBanner: 'https://pbs.twimg.com/profile_banners/1850273419851702272/1796069331/1500x500',
-  theme: {
-    accent: '#38BDF8',
-    accentSoft: '#BAE6FD',
-    glow: '56, 189, 248',
-    ring: 'conic-gradient(from 180deg, #FFFFFF, #38BDF8, #E2E8F0, #0284C7, #FFFFFF)',
+// المشرفون في القمة (بتاج) — الأول ثم الثاني
+const LEAD_MODS: RosterEntry[] = [
+  {
+    x: 'ixravii',
+    isHead: true,
+    role: { ar: 'المشرفة الرئيسية', en: 'HEAD MODERATOR' },
+    fallbackName: '𝑅𝑒𝑒𝑚',
+    fallbackBio: '',
+    fallbackAvatar: 'https://pbs.twimg.com/profile_images/2128632360467828736/JU-y1WjX_400x400.jpg',
+    fallbackBanner: 'https://pbs.twimg.com/profile_banners/1850273419851702272/1796069331/1500x500',
+    theme: {
+      accent: '#38BDF8',
+      accentSoft: '#BAE6FD',
+      glow: '56, 189, 248',
+      ring: 'conic-gradient(from 180deg, #FFFFFF, #38BDF8, #E2E8F0, #0284C7, #FFFFFF)',
+    },
   },
-};
+  {
+    x: 'faisalf04919631',
+    role: { ar: 'المشرف الثاني', en: 'TOP MODERATOR' },
+    fallbackName: 'LVL1ᴹᵀ | Faisal',
+    fallbackBio: 'Level One & MT FiveM · Best streamers in the world 🌍🐐',
+    fallbackAvatar: 'https://pbs.twimg.com/profile_images/2125363738282762240/D9IZBMUo_400x400.jpg',
+    fallbackBanner: 'https://pbs.twimg.com/profile_banners/1437903164024492034/1791501398/1500x500',
+    fallbackFollowers: 152,
+    // لوحة ألوان مستخرجة من صورته وبانره (نحاسي دافئ)
+    theme: {
+      accent: '#C98A63',
+      accentSoft: '#F5D9C6',
+      glow: '201, 138, 99',
+      ring: 'conic-gradient(from 180deg, #FFF3EA, #C98A63, #8A4B33, #E8B79A, #FFF3EA)',
+    },
+  },
+];
 
 const REGULAR_MODS: RosterEntry[] = [
   {
@@ -147,8 +168,8 @@ const XIconSmall: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-const CrownSvg: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+const CrownSvg: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
+  <svg className={className} style={style} viewBox="0 0 24 24" fill="currentColor">
     <path d="M3 7.5l4.2 3.4L12 4.4l4.8 6.5L21 7.5l-1.7 10.2H4.7L3 7.5zm1.9 11.9h14.2v1.7H4.9v-1.7z" />
   </svg>
 );
@@ -187,7 +208,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
 
       // Static GitHub Pages fallback: query fxtwitter directly when /api/mods is unavailable
       if (Object.keys(incoming).length === 0) {
-        const all = [HEAD_MOD, ...REGULAR_MODS];
+        const all = [...LEAD_MODS, ...REGULAR_MODS];
         const settled = await Promise.all(
           all.map(async (m) => {
             try {
@@ -264,9 +285,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
     };
   };
 
-  const head = resolve(HEAD_MOD);
-  const followerText = compact(head.followers);
-
+  // ===== Top moderators (crowned) — ixravii أولاً ثم faisal =====
   return (
     <div className="w-full space-y-6 md:space-y-8">
       {/* Live sync indicator */}
@@ -274,114 +293,126 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
         <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-gold to-transparent animate-pulse" />
       </div>
 
-      {/* ===== HEAD MODERATOR SPOTLIGHT (with Crown) ===== */}
-      <div className="relative max-w-2xl mx-auto">
-        <div
-          className="absolute -inset-2 rounded-[32px] blur-2xl opacity-35 pointer-events-none"
-          style={{ background: `radial-gradient(ellipse at center, rgba(${HEAD_MOD.theme.glow}, 0.4), transparent 70%)` }}
-        />
-        <div
-          className="group relative overflow-hidden rounded-[28px] p-[1.5px] transition-all duration-300 hover:-translate-y-1"
-          style={{
-            background: `linear-gradient(135deg, ${HEAD_MOD.theme.accentSoft}, ${HEAD_MOD.theme.accent} 45%, rgba(220,38,38,0.65))`,
-            boxShadow: `0 24px 70px -20px rgba(${HEAD_MOD.theme.glow}, 0.45)`,
-          }}
-        >
-          <div className="card-sheen relative rounded-[26.5px] bg-wine-950 overflow-hidden">
-            {/* Banner */}
-            <div className="relative h-28 sm:h-36 overflow-hidden bg-wine-900">
-              {head.banner && (
-                <img
-                  src={head.banner}
-                  alt=""
-                  className="w-full h-full object-cover opacity-70 group-hover:opacity-95 group-hover:scale-105 transition-all duration-700"
-                />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-wine-950 via-wine-950/45 to-transparent" />
-
-              {/* Head Mod Crown Pill */}
-              <span
-                className="absolute top-3 start-3 inline-flex items-center gap-1.5 text-[10px] font-black tracking-[0.18em] px-3 py-1.5 rounded-full text-wine-950 uppercase shadow-lg"
-                style={{ background: `linear-gradient(135deg, #FFFFFF, ${HEAD_MOD.theme.accent})` }}
+      {/* ===== LEAD MODERATORS SPOTLIGHT (with Crown) ===== */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-6 max-w-4xl mx-auto items-stretch">
+        {LEAD_MODS.map((leader, li) => {
+          const p = resolve(leader);
+          const fText = compact(p.followers);
+          const role = leader.role || { ar: 'مشرف', en: 'MODERATOR' };
+          return (
+            <div key={leader.x} className="relative">
+              <div
+                className="absolute -inset-2 rounded-[32px] blur-2xl opacity-35 pointer-events-none"
+                style={{ background: `radial-gradient(ellipse at center, rgba(${leader.theme.glow}, 0.4), transparent 70%)` }}
+              />
+              <div
+                className="group relative h-full overflow-hidden rounded-[28px] p-[1.5px] transition-all duration-300 hover:-translate-y-1"
+                style={{
+                  background: `linear-gradient(135deg, ${leader.theme.accentSoft}, ${leader.theme.accent} 45%, rgba(220,38,38,0.65))`,
+                  boxShadow: `0 24px 70px -20px rgba(${leader.theme.glow}, 0.45)`,
+                  animationDelay: `${li * 90}ms`,
+                }}
               >
-                <CrownSvg className="w-3.5 h-3.5 text-wine-950" />
-                {ar ? 'المشرفة الرئيسية' : 'HEAD MODERATOR'}
-              </span>
+                <div className="card-sheen relative h-full flex flex-col rounded-[26.5px] bg-wine-950 overflow-hidden">
+                  {/* Banner */}
+                  <div className="relative h-24 sm:h-32 overflow-hidden bg-wine-900">
+                    {p.banner && (
+                      <img
+                        src={p.banner}
+                        alt=""
+                        className="w-full h-full object-cover opacity-70 group-hover:opacity-95 group-hover:scale-105 transition-all duration-700"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-wine-950 via-wine-950/45 to-transparent" />
 
-              <a
-                href={`https://x.com/${HEAD_MOD.x}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`@${HEAD_MOD.x}`}
-                className="absolute top-3 end-3 inline-flex items-center justify-center w-9 h-9 rounded-full bg-black/65 backdrop-blur border border-white/20 text-white hover:bg-white hover:text-black transition-all"
-              >
-                <XIconSmall className="w-4 h-4" />
-              </a>
-            </div>
+                    {/* Rank Crown Pill */}
+                    <span
+                      className="absolute top-3 start-3 inline-flex items-center gap-1.5 text-[10px] font-black tracking-[0.14em] sm:tracking-[0.18em] px-2.5 sm:px-3 py-1.5 rounded-full text-wine-950 uppercase shadow-lg"
+                      style={{ background: `linear-gradient(135deg, #FFFFFF, ${leader.theme.accent})` }}
+                    >
+                      <CrownSvg className="w-3.5 h-3.5 text-wine-950" />
+                      {ar ? role.ar : role.en}
+                    </span>
 
-            {/* Identity */}
-            <div className="relative px-5 sm:px-7 pb-6 -mt-10 sm:-mt-12">
-              <div className="flex flex-col sm:flex-row sm:items-end gap-4">
-                <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0">
-                  {/* Floating Crown above avatar */}
-                  <span className="absolute -top-5 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_0_12px_rgba(255,255,255,0.85)] animate-float-soft">
-                    <CrownSvg className="w-7 h-7 text-amber-300" />
-                  </span>
-                  <span className="absolute inset-0 block rounded-full p-[2.5px]" style={{ background: HEAD_MOD.theme.ring }}>
-                    <img
-                      src={head.avatar}
-                      alt={head.name}
-                      className="w-full h-full rounded-full object-cover bg-wine-950"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = HEAD_MOD.fallbackAvatar;
-                      }}
-                    />
-                  </span>
-                  <span
-                    className="absolute bottom-0.5 end-0.5 w-4 h-4 rounded-full border-2 border-wine-950"
-                    style={{ background: HEAD_MOD.theme.accent, boxShadow: `0 0 12px ${HEAD_MOD.theme.accent}` }}
-                  />
-                </div>
+                    <a
+                      href={`https://x.com/${leader.x}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`@${leader.x}`}
+                      className="absolute top-3 end-3 inline-flex items-center justify-center w-9 h-9 rounded-full bg-black/65 backdrop-blur border border-white/20 text-white hover:bg-white hover:text-black transition-all"
+                    >
+                      <XIconSmall className="w-4 h-4" />
+                    </a>
+                  </div>
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="text-xl sm:text-2xl font-black text-white truncate" dir="auto">
-                        {head.name}
-                      </h3>
-                      <p className="text-xs font-bold mt-0.5" style={{ color: HEAD_MOD.theme.accentSoft }} dir="ltr">
-                        @{head.handle}
-                      </p>
+                  {/* Identity */}
+                  <div className="relative px-5 sm:px-6 pb-5 -mt-9 sm:-mt-11 flex-1">
+                    <div className="flex items-end gap-4">
+                      <div className="relative w-[74px] h-[74px] sm:w-[88px] sm:h-[88px] shrink-0">
+                        {/* Floating Crown above avatar */}
+                        <span className="absolute -top-5 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_0_12px_rgba(255,255,255,0.85)] animate-float-soft">
+                          <CrownSvg className="w-7 h-7" style={{ color: leader.theme.accentSoft }} />
+                        </span>
+                        <span className="absolute inset-0 block rounded-full p-[2.5px]" style={{ background: leader.theme.ring }}>
+                          <img
+                            src={p.avatar}
+                            alt={p.name}
+                            className="w-full h-full rounded-full object-cover bg-wine-950"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = leader.fallbackAvatar;
+                            }}
+                          />
+                        </span>
+                        <span
+                          className="absolute bottom-0.5 end-0.5 w-4 h-4 rounded-full border-2 border-wine-950"
+                          style={{ background: leader.theme.accent, boxShadow: `0 0 12px ${leader.theme.accent}` }}
+                        />
+                      </div>
+
+                      <div className="min-w-0 flex-1 pb-1">
+                        <h3 className="text-lg sm:text-xl font-black text-white truncate leading-tight" dir="auto">
+                          {p.name}
+                        </h3>
+                        <p className="text-xs font-bold mt-0.5 truncate" style={{ color: leader.theme.accentSoft }} dir="ltr">
+                          @{p.handle}
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5">
-                      {followerText && (
-                        <span className="text-xs font-black text-white/75 px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/10" dir="ltr">
-                          {followerText} <span className="text-white/40 font-bold">{ar ? 'متابع' : 'Followers'}</span>
+                    <div className="flex flex-wrap items-center gap-2 mt-3.5">
+                      {fText && (
+                        <span className="text-[11px] font-black text-white/75 px-2.5 py-1.5 rounded-xl bg-white/[0.05] border border-white/10" dir="ltr">
+                          {fText} <span className="text-white/40 font-bold">{ar ? 'متابع' : 'Followers'}</span>
                         </span>
                       )}
                       <a
-                        href={`https://x.com/${HEAD_MOD.x}`}
+                        href={`https://x.com/${leader.x}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-white text-black text-xs font-black hover:brightness-90 active:scale-95 transition-all"
+                        className="ms-auto inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-white text-black text-xs font-black hover:brightness-90 active:scale-95 transition-all"
                       >
                         <XIconSmall className="w-3.5 h-3.5" />
                         {ar ? 'متابعة' : 'Follow'}
                       </a>
                     </div>
+
+                    {p.bio && (
+                      <p className="text-xs sm:text-[12.5px] text-white/60 font-medium leading-relaxed mt-3 line-clamp-2" dir="auto">
+                        {p.bio}
+                      </p>
+                    )}
                   </div>
 
-                  {head.bio && (
-                    <p className="text-xs sm:text-sm text-white/60 font-medium leading-relaxed mt-3" dir="auto">
-                      {head.bio}
-                    </p>
-                  )}
+                  {/* Bottom accent bar */}
+                  <span
+                    className="absolute bottom-0 start-0 h-[2px] w-1/3 group-hover:w-full transition-all duration-500"
+                    style={{ background: `linear-gradient(90deg, ${leader.theme.accentSoft}, ${leader.theme.accent})` }}
+                  />
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
       {/* ===== REGULAR MODERATORS GRID (5 cards) ===== */}

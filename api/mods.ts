@@ -6,7 +6,7 @@ export const config = {
   runtime: 'edge',
 };
 
-const ROSTER_HANDLES = ['ixravii', 'shp7_r', '16leen0', 'i5joud', '305_rayan1', 'ialllk'] as const;
+const ROSTER_HANDLES = ['ixravii', 'faisalf04919631', 'shp7_r', '16leen0', 'i5joud', '305_rayan1', 'ialllk'] as const;
 
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
