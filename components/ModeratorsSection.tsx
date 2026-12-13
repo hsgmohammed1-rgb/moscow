@@ -173,26 +173,61 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
         setSyncing(false);
         return;
       }
+      let incoming: Record<string, ModProfile> = {};
       try {
         setSyncing(true);
         const res = await fetch('/api/mods');
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        const incoming = (json?.users || {}) as Record<string, ModProfile>;
-        if (!cancelled && Object.keys(incoming).length > 0) {
-          setProfiles((prev) => {
-            const merged = { ...prev, ...incoming };
-            try {
-              localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: merged }));
-            } catch {}
-            return merged;
-          });
+        if (res.ok) {
+          const json = await res.json();
+          incoming = (json?.users || {}) as Record<string, ModProfile>;
         }
       } catch {
-        /* keep fallback/cached profiles */
-      } finally {
-        if (!cancelled) setSyncing(false);
+        /* static hosting fallback below */
       }
+
+      // Static GitHub Pages fallback: query fxtwitter directly when /api/mods is unavailable
+      if (Object.keys(incoming).length === 0) {
+        const all = [HEAD_MOD, ...REGULAR_MODS];
+        const settled = await Promise.all(
+          all.map(async (m) => {
+            try {
+              const r = await fetch(`https://api.fxtwitter.com/${m.x}`);
+              if (!r.ok) return null;
+              const j = await r.json();
+              const u = j?.user;
+              if (!u) return null;
+              return {
+                key: m.x.toLowerCase(),
+                data: {
+                  name: u.name || m.fallbackName,
+                  handle: u.screen_name || m.x,
+                  avatar: (u.avatar_url || m.fallbackAvatar).replace('_normal.', '_400x400.'),
+                  banner: u.banner_url ? `${String(u.banner_url).replace(/\/$/, '')}/1500x500` : (m.fallbackBanner || ''),
+                  bio: u.description || m.fallbackBio,
+                  followers: typeof u.followers === 'number' ? u.followers : null,
+                  live: true,
+                } as ModProfile,
+              };
+            } catch {
+              return null;
+            }
+          }),
+        );
+        settled.forEach((item) => {
+          if (item) incoming[item.key] = item.data;
+        });
+      }
+
+      if (!cancelled && Object.keys(incoming).length > 0) {
+        setProfiles((prev) => {
+          const merged = { ...prev, ...incoming };
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: merged }));
+          } catch {}
+          return merged;
+        });
+      }
+      if (!cancelled) setSyncing(false);
     };
 
     load(true);
