@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import type { Language } from '../types';
 
 // ============================================================
-//  MODERATORS — المشرفون (تحديث حي من /api/mods كل مرة)
-//  ixravii: المشرفة الرئيسية (الأولى) · faisalf04919631: المشرف الثاني — كلاهما بتاج
-//  كل مشرف مصمم بلوحة ألوان متناسقة مع صورته وبانره مع الحفاظ على الطابع الداكن
+//  CASTLE GUARD — حراس القلعة (تحديث حي من /api/mods كل مرة)
+//  ixravii: حاكمة القلعة (وحيدة الأعلى) · بقية الحراس في الشبكة السفلية
+//  كل عضو مصمم بلوحة ألوان متناسقة مع صورته وبانره مع الحفاظ على الطابع الداكن
 // ============================================================
 
 interface ModTheme {
@@ -26,12 +26,12 @@ interface RosterEntry {
   theme: ModTheme;
 }
 
-// المشرفون في القمة (بتاج) — الأول ثم الثاني
+// حاكمة القلعة في القمة (بتاج)
 const LEAD_MODS: RosterEntry[] = [
   {
     x: 'ixravii',
     isHead: true,
-    role: { ar: 'المشرفة الرئيسية', en: 'HEAD MODERATOR' },
+    role: { ar: 'حاكمة القلعة', en: 'CASTLE RULER' },
     fallbackName: '𝑅𝑒𝑒𝑚',
     fallbackBio: '',
     fallbackAvatar: 'https://pbs.twimg.com/profile_images/2128632360467828736/JU-y1WjX_400x400.jpg',
@@ -43,9 +43,11 @@ const LEAD_MODS: RosterEntry[] = [
       ring: 'conic-gradient(from 180deg, #FFFFFF, #38BDF8, #E2E8F0, #0284C7, #FFFFFF)',
     },
   },
+];
+
+const REGULAR_MODS: RosterEntry[] = [
   {
     x: 'faisalf04919631',
-    role: { ar: 'المشرف الثاني', en: 'TOP MODERATOR' },
     fallbackName: 'LVL1ᴹᵀ | Faisal',
     fallbackBio: 'Level One & MT FiveM · Best streamers in the world 🌍🐐',
     fallbackAvatar: 'https://pbs.twimg.com/profile_images/2125363738282762240/D9IZBMUo_400x400.jpg',
@@ -59,9 +61,6 @@ const LEAD_MODS: RosterEntry[] = [
       ring: 'conic-gradient(from 180deg, #FFF3EA, #C98A63, #8A4B33, #E8B79A, #FFF3EA)',
     },
   },
-];
-
-const REGULAR_MODS: RosterEntry[] = [
   {
     x: 'shp7_r',
     fallbackName: 'ᴸᵛᴸ¹ ahad_r',
@@ -285,7 +284,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
     };
   };
 
-  // ===== Top moderators (crowned) — ixravii أولاً ثم faisal =====
+  // ===== Castle ruler spotlight (with Crown) =====
   return (
     <div className="w-full space-y-6 md:space-y-8">
       {/* Live sync indicator */}
@@ -293,12 +292,12 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
         <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-gold to-transparent animate-pulse" />
       </div>
 
-      {/* ===== LEAD MODERATORS SPOTLIGHT (with Crown) ===== */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-6 max-w-4xl mx-auto items-stretch">
+      {/* ===== CASTLE RULER SPOTLIGHT (with Crown) ===== */}
+      <div className="grid grid-cols-1 gap-5 md:gap-6 max-w-2xl mx-auto items-stretch">
         {LEAD_MODS.map((leader, li) => {
           const p = resolve(leader);
           const fText = compact(p.followers);
-          const role = leader.role || { ar: 'مشرف', en: 'MODERATOR' };
+          const role = leader.role || { ar: 'حارس القلعة', en: 'CASTLE GUARD' };
           return (
             <div key={leader.x} className="relative">
               <div
@@ -415,11 +414,12 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
         })}
       </div>
 
-      {/* ===== REGULAR MODERATORS GRID (5 cards) ===== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
+      {/* ===== CASTLE GUARD GRID (6 cards) ===== */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-4">
         {REGULAR_MODS.map((m, i) => {
           const p = resolve(m);
           const fText = compact(p.followers);
+          const role = m.role || { ar: 'حارس القلعة', en: 'CASTLE GUARD' };
           return (
             <div
               key={m.x}
@@ -459,7 +459,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
                   style={{ borderColor: `rgba(${m.theme.glow}, 0.45)`, color: m.theme.accentSoft }}
                 >
                   <ShieldIcon className="w-2.5 h-2.5" />
-                  {ar ? 'مشرف' : 'MOD'}
+                  {ar ? role.ar : role.en}
                 </span>
                 <a
                   href={`https://x.com/${m.x}`}
@@ -503,7 +503,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
                 </div>
 
                 <p className="text-[11.5px] text-white/55 font-medium leading-relaxed mt-2.5 line-clamp-2 min-h-[34px]" dir="auto">
-                  {p.bio || (ar ? 'طاقم إشراف Moscow' : 'Moscow Mod Team')}
+                  {p.bio || (ar ? 'حارس من حراس قلعة Moscow' : 'Moscow Castle Guard')}
                 </p>
 
                 <div className="flex items-center gap-2 mt-3 pt-2 border-t border-white/[0.06]">

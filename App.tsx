@@ -72,8 +72,8 @@ const TRANSLATIONS = {
     socialsSub: 'One hub — all official Moscow platforms.',
     supportTitle: 'Support Arena',
     supportSub: 'Your support keeps the stream stronger every day.',
-    modsTitle: 'Moderators',
-    modsSub: 'The official moderation team leading and protecting the community.',
+    modsTitle: 'The Castle',
+    modsSub: 'The castle guard and royal circle — updated live.',
     hallTitle: 'HALL OF LEGENDS',
     hallSub: 'Live top supporters via Creators.sa',
     pollLive: 'LIVE POLL',
@@ -105,8 +105,8 @@ const TRANSLATIONS = {
     socialsSub: 'جميع منصات موسكو الرسمية في مكان واحد.',
     supportTitle: 'ساحة الدعم',
     supportSub: 'دعمكم هو الوقود الحقيقي لاستمرار البث وتطويره.',
-    modsTitle: 'المشرفون',
-    modsSub: 'فريق الإشراف الرسمي لإدارة الشات والمجتمع — يتحدث تلقائياً.',
+    modsTitle: 'القلعة',
+    modsSub: 'حراس القلعة والدائرة المقرّبة — بياناتهم تتحدث تلقائياً.',
     hallTitle: 'قاعة الأساطير',
     hallSub: 'أعلى الداعمين المباشرين عبر Creators.sa',
     pollLive: 'تصويت مباشر',
@@ -1761,7 +1761,7 @@ export default function App() {
       { id: 'socials', ar: 'التواصل', en: 'Socials' },
       ...(showTheater ? [{ id: 'live', ar: 'البث', en: 'Live' }] : []),
       { id: 'support', ar: 'الدعم', en: 'Support' },
-      { id: 'moderators', ar: 'المشرفون', en: 'Mods' },
+      { id: 'moderators', ar: 'القلعة', en: 'Castle' },
       ...(showDebrief ? [{ id: 'report', ar: 'الجلسة', en: 'Session' }] : []),
     ];
     if (hasSchedule) links.push({ id: 'schedule', ar: 'الجدول', en: 'Schedule' });
@@ -2187,10 +2187,10 @@ export default function App() {
           </Reveal>
         </section>
 
-        {/* ===== MODERATORS ===== */}
+        {/* ===== CASTLE GUARD ===== */}
         <section id="moderators" className="pt-12 md:pt-16 scroll-mt-28">
           <Reveal>
-            <SectionHeading no={modsNo} title={t.modsTitle} sub={t.modsSub} en="MODERATORS" />
+            <SectionHeading no={modsNo} title={t.modsTitle} sub={t.modsSub} en="CASTLE" />
           </Reveal>
           <Reveal delay={80}>
             <Suspense fallback={<div className="w-full h-72 rounded-[26px] border border-gold/15 bg-white/[0.02] animate-pulse" />}>
